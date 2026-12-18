@@ -7,7 +7,23 @@ Project follows the [Vercel Labs / Agent Skills](https://github.com/vercel-labs/
 
 ## Available Skills
 
-### TBD
+### Crisp and Lucid
+
+Enforce a brief, clear, intelligent, and approachable communication style.
+
+**Use when:**
+
+- Drafting and rewriting
+- Summarizing messages, documentation, PR descriptions, emails
+- Explanations where the tone should be concise and easy to understand without sounding cold or abrupt
+
+### API and RFC Design
+
+Design consistent REST/RPC APIs and write concise technical RFCs comparing architecture options and trade-offs.
+
+**Use when:**
+
+- Designing new endpoints, schemas, system interfaces, or architecture proposals
 
 ## Installation
 
