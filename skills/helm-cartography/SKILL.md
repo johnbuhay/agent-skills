@@ -2,6 +2,8 @@
 name: helm-cartography
 description: |-
    Author, change, review, test and maintain Helm charts so that the people who inherit them can understand and keep them healthy on their own. Built on software-craftsmanship. Covers Chart.yaml and values design, readable templates, secure Kubernetes defaults, schema validation, a test-first verification ladder (helm lint, helm template, ct, kubeconform, helm-unittest, Go terratest), upgrade safety, versioning, publishing, and the "map" every chart ships (README, MAINTAINING.md, values sections, upgrade notes). Use automatically whenever the work touches a Helm chart, even if the user never says "Helm": Chart.yaml, values*.yaml, values.schema.json, templates/*.yaml or *.tpl, _helpers.tpl, NOTES.txt, Chart.lock, ct.yaml, helm-docs READMEs, `helm` commands, or requests like "add a value", "bump the chart", "why does this render wrong", "scaffold a chart", "review this chart PR", "make this chart easier to maintain".
+metadata:
+  short_description: "Build, review and maintain Helm charts that everyone can keep healthy."
 ---
 
 # Helm cartography
