@@ -19,6 +19,9 @@ const outputDirectory = 'dist';
 // Deployed to GitHub Pages: browsers cannot read release assets (no CORS
 // headers), so the skills site loads this catalog instead.
 const siteDirectory = 'site';
+// SKILL.md links are pinned to the commit being built, so they match the release.
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const rawBaseUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'johnbuhay/agent-skills'}/${commit}/skills`;
 const archiveEnvironment = {
   ...process.env,
   GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z',
@@ -128,6 +131,7 @@ rmSync(siteDirectory, { force: true, recursive: true });
 mkdirSync(siteDirectory);
 
 const markdown = new Map();
+const markdownUrls = new Map();
 
 const directories = execFileSync(
   'git',
@@ -144,6 +148,7 @@ const skills = directories
     const filename = `${metadata.name}.${artifact.extension}`;
     writeFileSync(join(outputDirectory, filename), artifact.content);
     markdown.set(metadata.name, readSource(directory));
+    markdownUrls.set(metadata.name, `${rawBaseUrl}/${directory}/SKILL.md`);
 
     return {
       ...metadata,
@@ -167,7 +172,7 @@ writeFileSync(
 
 writeFileSync(
   join(siteDirectory, 'catalog.json'),
-  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name) })) })}\n`,
+  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name), markdownUrl: markdownUrls.get(skill.name) })) })}\n`,
 );
 
 console.log(`Published ${skills.length} skills to ${outputDirectory}`);
