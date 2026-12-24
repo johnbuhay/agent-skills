@@ -3,6 +3,7 @@ name: crisp-and-lucid
 description: Enforce a brief, clear, intelligent, and approachable communication style. Use when drafting, rewriting, or summarizing messages, documentation, PR descriptions, emails, or explanations where the tone should be concise and easy to understand without sounding cold or abrupt.
 metadata:
   short_description: "Write in a brief, clear and approachable style."
+  category: "Writing"
 ---
 
 # Crisp and Lucid Communication Style

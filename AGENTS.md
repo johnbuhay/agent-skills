@@ -39,6 +39,7 @@ name: {skill-name}
 description: {One sentence describing when to use this skill. Include trigger phrases like "Deploy my app", "Check logs", etc.}
 metadata:
   short_description: "{One short line shown in the skills directory}"
+  category: "{Directory filter, e.g. Engineering, Platform, Writing, Design}"
 ---
 
 # {Skill Title}

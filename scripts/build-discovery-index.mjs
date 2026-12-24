@@ -75,13 +75,15 @@ const readMetadata = (directory) => {
     throw new Error(`Invalid name or description in ${path}`);
   }
 
-  // Optional one-liner for the skills directory. Not part of the discovery index.
-  const shortDescription = metadata.metadata?.short_description;
-  if (shortDescription !== undefined && typeof shortDescription !== 'string') {
-    throw new Error(`metadata.short_description must be a string in ${path}`);
+  // Optional values for the skills directory. Not part of the discovery index.
+  const { short_description: shortDescription, category } = metadata.metadata ?? {};
+  for (const [key, value] of Object.entries({ short_description: shortDescription, category })) {
+    if (value !== undefined && typeof value !== 'string') {
+      throw new Error(`metadata.${key} must be a string in ${path}`);
+    }
   }
 
-  return { name, description, shortDescription };
+  return { name, description, shortDescription, category };
 };
 
 const createArchive = (directory) => {
@@ -139,6 +141,7 @@ mkdirSync(siteDirectory);
 const markdown = new Map();
 const markdownUrls = new Map();
 const shortDescriptions = new Map();
+const categories = new Map();
 
 const directories = execFileSync(
   'git',
@@ -150,8 +153,9 @@ const directories = execFileSync(
 
 const skills = directories
   .map((directory) => {
-    const { shortDescription, ...metadata } = readMetadata(directory);
+    const { shortDescription, category, ...metadata } = readMetadata(directory);
     shortDescriptions.set(metadata.name, shortDescription);
+    categories.set(metadata.name, category);
     const artifact = createArtifact(directory);
     const filename = `${metadata.name}.${artifact.extension}`;
     writeFileSync(join(outputDirectory, filename), artifact.content);
@@ -180,7 +184,7 @@ writeFileSync(
 
 writeFileSync(
   join(siteDirectory, 'catalog.json'),
-  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name), markdownUrl: markdownUrls.get(skill.name), shortDescription: shortDescriptions.get(skill.name) })) })}\n`,
+  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name), markdownUrl: markdownUrls.get(skill.name), shortDescription: shortDescriptions.get(skill.name), category: categories.get(skill.name) })) })}\n`,
 );
 
 console.log(`Published ${skills.length} skills to ${outputDirectory}`);
