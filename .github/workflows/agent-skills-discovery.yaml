@@ -5,10 +5,16 @@
 name: Agent Skills Discovery
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - 'agents/**'
   pull_request:
     branches: [main]
     paths:
       - 'skills/**'
+      - 'agents/**'
       - 'scripts/build-discovery-index.mjs'
       - '.github/workflows/agent-skills-discovery.yaml'
   workflow_dispatch:
@@ -24,7 +30,7 @@ jobs:
       - run: node scripts/build-discovery-index.mjs https://johnbuhay.github.io/skills
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: validate
     concurrency:
       group: agent-skills-discovery-publish
@@ -46,3 +52,22 @@ jobs:
               --notes "Automated Agent Skills discovery release for ${{ github.sha }}."
           gh release upload "$RELEASE_TAG" dist/* --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy-catalog:
+    needs: publish
+    concurrency:
+      group: agent-skills-catalog-deploy
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages

@@ -16,6 +16,9 @@ import { parse } from 'yaml';
 const schema = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 const baseUrl = process.argv[2];
 const outputDirectory = 'dist';
+// Deployed to GitHub Pages: browsers cannot read release assets (no CORS
+// headers), so the skills site loads this catalog instead.
+const siteDirectory = 'site';
 const archiveEnvironment = {
   ...process.env,
   GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z',
@@ -32,11 +35,14 @@ if (!baseUrl) {
   );
 }
 
-const readMetadata = (directory) => {
-  const path = `skills/${directory}/SKILL.md`;
-  const source = execFileSync('git', ['show', `HEAD:${path}`], {
+const readSource = (directory) =>
+  execFileSync('git', ['show', `HEAD:skills/${directory}/SKILL.md`], {
     encoding: 'utf8',
   });
+
+const readMetadata = (directory) => {
+  const path = `skills/${directory}/SKILL.md`;
+  const source = readSource(directory);
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
   if (!frontmatter) throw new Error(`Missing frontmatter in ${path}`);
 
@@ -118,6 +124,10 @@ const createArtifact = (directory) => {
 
 rmSync(outputDirectory, { force: true, recursive: true });
 mkdirSync(outputDirectory);
+rmSync(siteDirectory, { force: true, recursive: true });
+mkdirSync(siteDirectory);
+
+const markdown = new Map();
 
 const directories = execFileSync(
   'git',
@@ -133,6 +143,7 @@ const skills = directories
     const artifact = createArtifact(directory);
     const filename = `${metadata.name}.${artifact.extension}`;
     writeFileSync(join(outputDirectory, filename), artifact.content);
+    markdown.set(metadata.name, readSource(directory));
 
     return {
       ...metadata,
@@ -152,6 +163,11 @@ if (new Set(skills.map(({ name }) => name)).size !== skills.length) {
 writeFileSync(
   join(outputDirectory, 'index.json'),
   `${JSON.stringify({ $schema: schema, skills }, null, 2)}\n`,
+);
+
+writeFileSync(
+  join(siteDirectory, 'catalog.json'),
+  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name) })) })}\n`,
 );
 
 console.log(`Published ${skills.length} skills to ${outputDirectory}`);
