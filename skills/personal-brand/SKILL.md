@@ -3,6 +3,7 @@ name: personal-brand
 description: Coordinate John Buhay's Neo-Cassette identity across his portfolio, Skills directory, Helm Charts directory and GitHub profile when changing navigation, branding, content, artwork or cross-site interactions.
 metadata:
   short_description: "Keep the Neo-Cassette identity consistent across John Buhay's sites and profile."
+  category: "Design"
 ---
 
 # John Buhay’s personal brand
