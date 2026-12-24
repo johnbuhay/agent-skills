@@ -46,8 +46,8 @@ lorem ipsum ...
 A push to `main` that changes `skills/` or `agents/` runs the **Agent Skills
 Discovery** workflow (it can also be run by hand). It publishes an immutable
 GitHub release with an Agent Skills discovery index and one artifact per skill.
-It then deploys `catalog.json` (the same entries plus each `SKILL.md`, both inline and
-as a `markdownUrl` pinned to the release commit, and each skill's
+It then deploys `catalog.json` (the same entries plus a `markdownUrl` for each `SKILL.md`, pinned to the release
+commit, and each skill's
 optional `metadata.short_description` as `shortDescription` and
 `metadata.category` as `category`) to
 <https://johnbuhay.github.io/agent-skills/catalog.json>, which the

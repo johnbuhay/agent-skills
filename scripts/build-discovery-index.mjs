@@ -38,14 +38,11 @@ if (!baseUrl) {
   );
 }
 
-const readSource = (directory) =>
-  execFileSync('git', ['show', `HEAD:skills/${directory}/SKILL.md`], {
-    encoding: 'utf8',
-  });
-
 const readMetadata = (directory) => {
   const path = `skills/${directory}/SKILL.md`;
-  const source = readSource(directory);
+  const source = execFileSync('git', ['show', `HEAD:${path}`], {
+    encoding: 'utf8',
+  });
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
   if (!frontmatter) throw new Error(`Missing frontmatter in ${path}`);
 
@@ -138,7 +135,6 @@ mkdirSync(outputDirectory);
 rmSync(siteDirectory, { force: true, recursive: true });
 mkdirSync(siteDirectory);
 
-const markdown = new Map();
 const markdownUrls = new Map();
 const shortDescriptions = new Map();
 const categories = new Map();
@@ -159,7 +155,6 @@ const skills = directories
     const artifact = createArtifact(directory);
     const filename = `${metadata.name}.${artifact.extension}`;
     writeFileSync(join(outputDirectory, filename), artifact.content);
-    markdown.set(metadata.name, readSource(directory));
     markdownUrls.set(metadata.name, `${rawBaseUrl}/${directory}/SKILL.md`);
 
     return {
@@ -184,7 +179,7 @@ writeFileSync(
 
 writeFileSync(
   join(siteDirectory, 'catalog.json'),
-  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name), markdownUrl: markdownUrls.get(skill.name), shortDescription: shortDescriptions.get(skill.name), category: categories.get(skill.name) })) })}\n`,
+  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdownUrl: markdownUrls.get(skill.name), shortDescription: shortDescriptions.get(skill.name), category: categories.get(skill.name) })) })}\n`,
 );
 
 console.log(`Published ${skills.length} skills to ${outputDirectory}`);
