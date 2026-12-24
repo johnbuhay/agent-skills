@@ -1,0 +1,11 @@
+apiVersion: v2
+name: example
+description: Stateless HTTP service. Copy this skeleton, rename it, and delete what you do not need.
+type: application
+# Chart SemVer: bump on every chart change (see MAINTAINING.md for the rule).
+version: 0.1.0
+# Version of the packaged application; the image tag defaults to it.
+appVersion: "1.0.0"
+kubeVersion: ">=1.29.0-0"
+maintainers:
+  - name: platform-team
