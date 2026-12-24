@@ -19,6 +19,9 @@ const outputDirectory = 'dist';
 // Deployed to GitHub Pages: browsers cannot read release assets (no CORS
 // headers), so the skills site loads this catalog instead.
 const siteDirectory = 'site';
+// SKILL.md links are pinned to the commit being built, so they match the release.
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const rawBaseUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'johnbuhay/agent-skills'}/${commit}/skills`;
 const archiveEnvironment = {
   ...process.env,
   GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z',
@@ -72,7 +75,13 @@ const readMetadata = (directory) => {
     throw new Error(`Invalid name or description in ${path}`);
   }
 
-  return { name, description };
+  // Optional one-liner for the skills directory. Not part of the discovery index.
+  const shortDescription = metadata.metadata?.short_description;
+  if (shortDescription !== undefined && typeof shortDescription !== 'string') {
+    throw new Error(`metadata.short_description must be a string in ${path}`);
+  }
+
+  return { name, description, shortDescription };
 };
 
 const createArchive = (directory) => {
@@ -128,6 +137,8 @@ rmSync(siteDirectory, { force: true, recursive: true });
 mkdirSync(siteDirectory);
 
 const markdown = new Map();
+const markdownUrls = new Map();
+const shortDescriptions = new Map();
 
 const directories = execFileSync(
   'git',
@@ -139,11 +150,13 @@ const directories = execFileSync(
 
 const skills = directories
   .map((directory) => {
-    const metadata = readMetadata(directory);
+    const { shortDescription, ...metadata } = readMetadata(directory);
+    shortDescriptions.set(metadata.name, shortDescription);
     const artifact = createArtifact(directory);
     const filename = `${metadata.name}.${artifact.extension}`;
     writeFileSync(join(outputDirectory, filename), artifact.content);
     markdown.set(metadata.name, readSource(directory));
+    markdownUrls.set(metadata.name, `${rawBaseUrl}/${directory}/SKILL.md`);
 
     return {
       ...metadata,
@@ -167,7 +180,7 @@ writeFileSync(
 
 writeFileSync(
   join(siteDirectory, 'catalog.json'),
-  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name) })) })}\n`,
+  `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdown: markdown.get(skill.name), markdownUrl: markdownUrls.get(skill.name), shortDescription: shortDescriptions.get(skill.name) })) })}\n`,
 );
 
 console.log(`Published ${skills.length} skills to ${outputDirectory}`);

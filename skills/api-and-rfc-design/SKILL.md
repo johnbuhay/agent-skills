@@ -1,6 +1,8 @@
 ---
 name: api-and-rfc-design
 description: Design consistent REST/RPC APIs and write concise technical RFCs comparing architecture options and trade-offs. Use when designing new endpoints, schemas, system interfaces, or architecture proposals.
+metadata:
+  short_description: "Design consistent REST/RPC APIs and write concise technical RFCs."
 ---
 
 # API & Technical RFC Design

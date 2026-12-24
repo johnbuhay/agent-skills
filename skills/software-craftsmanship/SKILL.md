@@ -2,6 +2,8 @@
 name: software-craftsmanship
 description: |-
   Language-neutral foundation for well-crafted software, drawn from the Manifesto for Software Craftsmanship and Robert C. Martin's Clean Code and Clean Architecture work: simple design, Red-Green-Refactor TDD, SOLID, component cohesion and coupling, code smells and safe refactoring. Use whenever the user asks to write, design, refactor, review or test code in any language, to enforce clean code standards, to untangle coupling or circular dependencies, to decide where code belongs, or says things like "clean this up", "make it maintainable", "write tests first", "is this good design?" or "review this PR", even if they do not name a principle. Language skills (go-development, python-development) build on this one; load them as needed.
+metadata:
+  short_description: "Language-neutral principles for clean, tested, maintainable code."
 ---
 
 # Software craftsmanship
