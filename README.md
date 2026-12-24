@@ -57,6 +57,19 @@ npm ci --ignore-scripts
 node scripts/build-discovery-index.mjs https://example.com/skills
 ```
 
+## Check the skills
+
+Check every `SKILL.md` against the [Agent Skills specification](https://agentskills.io/specification):
+
+```bash
+uv run scripts/check-skills.py
+```
+
+Pass paths to check particular files. It exits 1 on any problem. The **Check Skills** workflow runs
+this script and Anthropic's
+[`quick_validate.py`](https://github.com/anthropics/skills/blob/main/skills/skill-creator/scripts/quick_validate.py)
+(pinned to a commit); for now it is started by hand from the Actions tab.
+
 ## Skill Structure
 
 Each skill contains:
