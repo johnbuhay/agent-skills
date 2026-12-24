@@ -11,26 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # pipx is preinstalled and reads the script's inline dependencies.
-      - run: pipx run scripts/check-skills.py
+      - run: make check-skills
 
-      # Anthropic's validator, from their skill-creator skill. Pinned to a commit
-      # so what runs here changes only when this line does.
       - uses: actions/setup-python@v5
         if: ${{ !cancelled() }}
         with:
           python-version: "3.12"
-      - name: Anthropic quick_validate
+      - run: python3 -m pip install --quiet pyyaml==6.0.2
         if: ${{ !cancelled() }}
-        env:
-          VALIDATOR_REF: 1ed29a03dc852d30fa6ef2ca53a67dc2c2c2c563
-        run: |
-          python3 -m pip install --quiet pyyaml==6.0.2
-          curl -fsSL -o "$RUNNER_TEMP/quick_validate.py" \
-            "https://raw.githubusercontent.com/anthropics/skills/$VALIDATOR_REF/skills/skill-creator/scripts/quick_validate.py"
-          status=0
-          for skill in skills/*/; do
-            printf '%s: ' "$skill"
-            python3 "$RUNNER_TEMP/quick_validate.py" "$skill" || status=1
-          done
-          exit $status
+      - run: make quick-validate
+        if: ${{ !cancelled() }}
