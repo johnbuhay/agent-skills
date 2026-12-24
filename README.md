@@ -62,16 +62,17 @@ node scripts/build-discovery-index.mjs https://example.com/skills
 
 ## Check the skills
 
-Check every `SKILL.md` against the [Agent Skills specification](https://agentskills.io/specification):
+Every workflow task has a `make` target, so it also runs without GitHub:
 
 ```bash
-uv run scripts/check-skills.py
+make check     # specification check and Anthropic's quick_validate.py
+make build     # discovery index and catalog into dist/ and site/
+make publish   # dry run; PUBLISH=1 releases dist/
 ```
 
-Pass paths to check particular files. It exits 1 on any problem. The **Check Skills** workflow runs
-this script and Anthropic's
-[`quick_validate.py`](https://github.com/anthropics/skills/blob/main/skills/skill-creator/scripts/quick_validate.py)
-(pinned to a commit); for now it is started by hand from the Actions tab.
+`scripts/check-skills.py` checks each `SKILL.md` against the
+[Agent Skills specification](https://agentskills.io/specification). The **Check Skills** workflow runs
+the same targets; for now it is started by hand from the Actions tab.
 
 ## Skill Structure
 

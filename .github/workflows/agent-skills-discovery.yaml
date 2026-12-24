@@ -45,13 +45,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm ci --ignore-scripts
       - run: node scripts/build-discovery-index.mjs "https://github.com/${{ github.repository }}/releases/download/${RELEASE_TAG}"
-      - run: |
-          gh release view "$RELEASE_TAG" >/dev/null 2>&1 ||
-            gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
-              --title "Agent Skills ${{ github.sha }}" \
-              --notes "Automated Agent Skills discovery release for ${{ github.sha }}."
-          gh release upload "$RELEASE_TAG" dist/* --clobber
-          gh release edit "$RELEASE_TAG" --draft=false --latest
+      - run: make publish
+        env:
+          PUBLISH: "1"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
