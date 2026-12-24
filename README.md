@@ -43,9 +43,14 @@ lorem ipsum ...
 
 ## Discovery index
 
-Every change to a skill on `main` publishes an immutable GitHub release with
-an Agent Skills discovery index and one artifact per skill. Build the same
-artifacts locally with:
+A push to `main` that changes `skills/` or `agents/` runs the **Agent Skills
+Discovery** workflow (it can also be run by hand). It publishes an immutable
+GitHub release with an Agent Skills discovery index and one artifact per skill.
+It then deploys `catalog.json` (the same entries plus each `SKILL.md`) to
+<https://johnbuhay.github.io/agent-skills/catalog.json>, which the
+[skills directory](https://johnbuhay.github.io/skills/) reads, so a release
+needs no rebuild of that site. Agents are not yet part of the index or catalog. Build the same artifacts locally (release files
+in `dist/`, the catalog in `site/`) with:
 
 ```bash
 npm ci --ignore-scripts
