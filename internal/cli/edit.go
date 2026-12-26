@@ -241,21 +241,6 @@ func (o *options) initPlugin(name string) error {
 }
 
 func (o *options) register(path string) error {
-	abs, err := filepath.Abs(path)
-	if err != nil {
-		return err
-	}
-	cwd, err := os.Getwd()
-	if err != nil {
-		return err
-	}
-	rel, err := filepath.Rel(cwd, abs)
-	if err != nil {
-		return err
-	}
-	if !filepath.IsLocal(rel) || rel == "." {
-		return fmt.Errorf("plugin must be inside the marketplace")
-	}
 	r, err := os.OpenRoot(".")
 	if err != nil {
 		return err
@@ -268,13 +253,9 @@ func (o *options) register(path string) error {
 	if err := header(m); err != nil {
 		return err
 	}
-	p, err := o.inspect(r, rel)
+	entry, err := o.entry(r, path)
 	if err != nil {
 		return err
-	}
-	entry := object{"name": p["name"], "source": "./" + filepath.ToSlash(rel)}
-	if s := str(p, "description"); s != "" {
-		entry["description"] = s
 	}
 	m["plugins"] = append(m["plugins"].([]any), entry)
 	if err := header(m); err != nil {
@@ -344,4 +325,37 @@ func (o *options) remove(name string) error {
 		return nil
 	}
 	return fmt.Errorf("plugin %q is not registered", name)
+}
+
+func (o *options) entry(r *os.Root, path string) (object, error) {
+	if o.source != "local" {
+		return o.remoteEntry(path)
+	}
+	if o.name != "" || o.description != "" || len(o.fields()) != 0 {
+		return nil, errors.New("local plugins use manifest metadata, select --source for remote options")
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, err
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+	rel, err := filepath.Rel(cwd, abs)
+	if err != nil {
+		return nil, err
+	}
+	if !filepath.IsLocal(rel) || rel == "." {
+		return nil, fmt.Errorf("plugin must be inside the marketplace")
+	}
+	p, err := o.inspect(r, rel)
+	if err != nil {
+		return nil, err
+	}
+	entry := object{"name": p["name"], "source": "./" + filepath.ToSlash(rel)}
+	if s := str(p, "description"); s != "" {
+		entry["description"] = s
+	}
+	return entry, nil
 }

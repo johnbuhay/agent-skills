@@ -158,6 +158,8 @@ func TestClaudeCompatibility(t *testing.T) {
 	invoke(t, 0, "--claude", "init", "--owner", "Team", "--name", "team-tools")
 	invoke(t, 0, "--claude", "plugin-init", "sample", "--description", "Sample plugin", "--version", "1.0.0")
 	invoke(t, 0, "--claude", "plugin-add", "plugins/sample")
+	addRemotes(t, "--claude")
+	invoke(t, 0, "--claude", "validate", "--strict")
 	for _, path := range []string{"plugins/sample", "."} {
 		output, err := exec.Command("claude", "plugin", "validate", path).CombinedOutput()
 		if err != nil {
