@@ -113,3 +113,11 @@ cp -r skills/{skill-name} ~/.claude/skills/
 Add the skill to project knowledge or paste SKILL.md contents into the conversation.
 
 If the skill requires network access, instruct users to add required domains at `claude.ai/settings/capabilities`.
+
+## Go marketplace CLI
+
+The binary entry point is in `cmd/agent-plugin-marketplace`. Command routing,
+manifest editing and validation live in `internal/cli`. Run `make marketplace`
+and `make marketplace-test` for Go changes. Keep the default and `--claude`
+layouts covered by temporary-directory tests. Scaffolding, registration
+and consumer installation are separate operations. See README.md for usage.
