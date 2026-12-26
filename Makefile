@@ -34,3 +34,14 @@ publish:
 help:
 	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/^## /  /'
 .PHONY: help
+
+## marketplace: build the local marketplace CLI in bin/
+marketplace:
+	go build -o bin/agent-plugin-marketplace ./cmd/agent-plugin-marketplace
+.PHONY: marketplace
+
+## marketplace-test: run the marketplace tests and Go vet
+marketplace-test:
+	go test ./...
+	go vet ./...
+.PHONY: marketplace-test

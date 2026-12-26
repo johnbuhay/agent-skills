@@ -85,3 +85,55 @@ Each skill contains:
 ## License
 
 [MIT](./LICENSE)
+
+## Author a plugin marketplace
+
+Build with Go 1.25 or newer. Run these commands from the repository root to
+create a separate marketplace in a temporary directory.
+
+```sh
+make marketplace
+cli="$PWD/bin/agent-plugin-marketplace"
+cd "$(mktemp -d)"
+"$cli" init team-tools --owner "Platform Engineering"
+cd team-tools
+"$cli" plugin-init example --description "Example plugin" --with skills,agents
+"$cli" plugin-validate plugins/example
+"$cli" plugin-add ./plugins/example
+"$cli" validate --strict
+```
+
+By default the catalog lives in `.agent-plugin/marketplace.json` and each
+plugin has a `.agent-plugin/plugin.json`. Add **`--claude` to every command**
+to select `.claude-plugin` instead. Use a marketplace name such as
+`team-tools` because Claude reserves `agent-skills`. The CLI works offline
+and leaves installed plugins and user settings alone.
+
+| Command | Behavior |
+|---|---|
+| `init [directory] --owner NAME` | Create the catalog and `plugins/`. The directory defaults to the current directory. Override its basename with `--name`. Optional flags include `--email`, `--description` and `--version`. |
+| `plugin-init NAME` | Create `plugins/NAME` without registration. Accepts `--description`, `--version` and `--with skills agents commands hooks mcp lsp output-styles` (choose any subset). |
+| `plugin-add PATH` | Validate and register an existing local plugin inside the marketplace. Paths are relative to the marketplace root. |
+| `plugin-remove NAME` | Remove the entry and keep the files. **`--delete` recursively deletes the matching unshared `plugins/NAME` directory**, including uncommitted files. Preview with `--dry-run`. |
+| `plugin-validate [directory]` | Check the plugin manifest, component paths, JSON configuration files, and skill YAML names and descriptions. |
+| `validate [directory]` | Check layout, owner, names, duplicate entries, local sources, plugin metadata and plugins under `plugins/`. |
+
+Run plugin creation and registration commands from the marketplace root.
+Use lowercase kebab-case names. Neither initializer overwrites an existing
+manifest. Catalog updates preserve unknown fields and replace the file
+atomically. Run one writer at a time.
+
+Both validators default to the current directory. Missing descriptions,
+unregistered plugin folders, metadata differences and uninspected external
+sources produce warnings. Use `--strict` to fail on warnings. External source
+objects are preserved without fetching. This version requires explicit local
+paths and plugin manifests and does not support `metadata.pluginRoot`.
+Validation covers the local conventions above and does not execute plugins.
+
+Use `--dry-run` to check an operation without writing, `--json` for command
+results on stdout, and `--help` for usage. Exit codes are 0 for success,
+1 for validation or operation failures and 2 for usage errors.
+
+Run `make marketplace-test` for tests and vet. With Claude Code installed,
+run `TEST_CLAUDE=1 go test ./internal/cli -run TestClaudeCompatibility -count=1`
+to check a generated marketplace and plugin with Claude's validator.
