@@ -1,8 +1,8 @@
-name: Go marketplace
+name: Agent Plugin Marketplace CLI (Go build)
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, plugin-marketplace]
   push:
     branches: [main]
   workflow_dispatch:

@@ -79,8 +79,15 @@ func header(m object) error {
 			return fmt.Errorf("%s: %w", n, err)
 		}
 		if remote, ok := e["source"].(object); ok {
-			if str(remote, "source") == "" {
-				return fmt.Errorf("%s: missing source type", n)
+			key, err := remoteKey(remote)
+			if err != nil {
+				return fmt.Errorf("%s: %w", n, err)
+			}
+			if key != "" && sources[key] {
+				return fmt.Errorf("%s: duplicate remote plugin source", n)
+			}
+			if key != "" {
+				sources[key] = true
 			}
 			continue
 		}
@@ -241,7 +248,9 @@ func (o *options) checkMarket(path string) error {
 		e := v.(object)
 		p := strings.TrimPrefix(str(e, "source"), "./")
 		if p == "" {
-			o.warnings = append(o.warnings, str(e, "name")+": external source not inspected")
+			if str(e["source"].(object), "source") == "command" {
+				o.warnings = append(o.warnings, str(e, "name")+": command source not inspected")
+			}
 			continue
 		}
 		local[p] = e

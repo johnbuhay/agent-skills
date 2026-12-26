@@ -113,10 +113,10 @@ and leaves installed plugins and user settings alone.
 |---|---|
 | `init [directory] --owner NAME` | Create the catalog and `plugins/`. The directory defaults to the current directory. Override its basename with `--name`. Optional flags include `--email`, `--description` and `--version`. |
 | `plugin-init NAME` | Create `plugins/NAME` without registration. Accepts `--description`, `--version` and `--with skills agents commands hooks mcp lsp output-styles` (choose any subset). |
-| `plugin-add PATH` | Validate and register an existing local plugin inside the marketplace. Paths are relative to the marketplace root. |
+| `plugin-add LOCATION` | Register a local path relative to the marketplace root or specify a remote source below. |
 | `plugin-remove NAME` | Remove the entry and keep the files. **`--delete` recursively deletes the matching unshared `plugins/NAME` directory**, including uncommitted files. Preview with `--dry-run`. |
 | `plugin-validate [directory]` | Check the plugin manifest, component paths, JSON configuration files, and skill YAML names and descriptions. |
-| `validate [directory]` | Check layout, owner, names, duplicate entries, local sources, plugin metadata and plugins under `plugins/`. |
+| `validate [directory]` | Check layout, owner, names, duplicate entries, local and remote sources, plugin metadata and plugins under `plugins/`. |
 
 Run plugin creation and registration commands from the marketplace root.
 Use lowercase kebab-case names. Neither initializer overwrites an existing
@@ -124,10 +124,10 @@ manifest. Catalog updates preserve unknown fields and replace the file
 atomically. Run one writer at a time.
 
 Both validators default to the current directory. Missing descriptions,
-unregistered plugin folders, metadata differences and uninspected external
-sources produce warnings. Use `--strict` to fail on warnings. External source
-objects are preserved without fetching. This version requires explicit local
-paths and plugin manifests and does not support `metadata.pluginRoot`.
+unregistered plugin folders, metadata differences and existing command
+sources produce warnings. Use `--strict` to fail on warnings. Local plugins
+require explicit paths and plugin manifests. The CLI does not support
+`metadata.pluginRoot`.
 Validation covers the local conventions above and does not execute plugins.
 
 Use `--dry-run` to check an operation without writing, `--json` for command
@@ -137,3 +137,33 @@ results on stdout, and `--help` for usage. Exit codes are 0 for success,
 Run `make marketplace-test` for tests and vet. With Claude Code installed,
 run `TEST_CLAUDE=1 go test ./internal/cli -run TestClaudeCompatibility -count=1`
 to check a generated marketplace and plugin with Claude's validator.
+
+
+### Remote plugin sources in v0.2.0
+
+Run these examples from a marketplace root. Add `--claude` to each command
+for a Claude catalog. Replace the example locations with your own.
+
+```sh
+"$cli" plugin-add org/tool --source github --name tool --ref main
+"$cli" plugin-add https://git.example.org/team/ops.git --source url --name ops
+"$cli" plugin-add org/mono --source git-subdir --path plugins/docs --name docs
+"$cli" plugin-add @org/checks --source npm --name checks --version 1.2.3
+"$cli" plugin-add https://example.org/lint.zip --source archive --name lint
+"$cli" validate --strict
+```
+
+Remote entries require `--name` and accept `--description`. The CLI writes
+[Claude source objects](https://code.claude.com/docs/en/plugins/marketplace-reference)
+to the catalog. Registration and validation check metadata offline. They do
+not fetch files, verify remote availability or check downloaded contents.
+
+- Git sources accept `--ref` and `--sha` (40 lowercase hex characters).
+  Use HTTPS or `git@host:org/repo.git` for Git URLs. For `git-subdir`,
+  provide a Git URL or GitHub shorthand and a repository-relative `--path`.
+- npm accepts a package name or HTTPS tarball and an optional HTTPS
+  `--registry`. Use `--version` for a package pin.
+- HTTPS ZIP archives accept `--sha256` (64 hex characters).
+- Supply URLs without embedded credentials, queries or fragments.
+  Remove a remote entry with `plugin-remove NAME`. The CLI rejects
+  `--delete` for remote entries.

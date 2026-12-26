@@ -10,9 +10,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var Version = "dev"
+var Version = "0.2.0"
 
 type options struct {
+	remoteOptions
 	claude, dry, machine, strict, del        bool
 	name, owner, email, description, version string
 	with                                     []string
@@ -33,7 +34,7 @@ func (o *options) manifest() string { return filepath.Join(o.dir(), "plugin.json
 func Run(args []string, out, stderr io.Writer) int {
 	o := &options{warnings: []string{}}
 	var target string
-	root := &cobra.Command{Use: "agent-plugin-marketplace", Short: "Create and maintain a local plugin marketplace", Version: Version, SilenceUsage: true, SilenceErrors: true}
+	root := &cobra.Command{Use: "agent-plugin-marketplace", Short: "Create and maintain a plugin marketplace", Version: Version, SilenceUsage: true, SilenceErrors: true}
 	root.SetArgs(args)
 	root.SetOut(out)
 	root.SetErr(stderr)
@@ -48,6 +49,10 @@ func Run(args []string, out, stderr io.Writer) int {
 			target = "."
 			if len(a) > 0 {
 				target = a[0]
+				if c.Name() == "plugin-add" && o.source != "local" {
+					target = o.name
+					return action(a[0])
+				}
 			}
 			if c.Name() == "plugin-init" && len(a) > 1 {
 				if !c.Flags().Changed("with") {
@@ -72,7 +77,8 @@ func Run(args []string, out, stderr io.Writer) int {
 		c.Flags().StringVar(&o.description, "description", "", "Description")
 		c.Flags().StringVar(&o.version, "version", "", "Manifest version")
 	}
-	add("plugin-add PATH", "Register an existing local plugin", cobra.ExactArgs(1), o.register)
+	register := add("plugin-add LOCATION", "Register a local or remote plugin", cobra.ExactArgs(1), o.register)
+	o.remoteFlags(register)
 	remove := add("plugin-remove NAME", "Unregister a plugin", cobra.ExactArgs(1), o.remove)
 	remove.Flags().BoolVar(&o.del, "delete", false, "Also delete an unshared plugins/NAME directory")
 	for _, c := range []*cobra.Command{
