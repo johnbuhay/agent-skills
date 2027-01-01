@@ -115,5 +115,3 @@ annotations:
 - Gate custom resources on
   `.Capabilities.APIVersions.Has "group/version/Kind"` so the chart renders
   on clusters without the CRD.
-
-_Created using Anthropic Claude._

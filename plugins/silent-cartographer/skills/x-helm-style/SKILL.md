@@ -1,5 +1,5 @@
 ---
-name: helm-cartography
+name: x-helm-style
 description: |-
    Author, change, review, test and maintain Helm charts so that the people who inherit them can understand and keep them healthy on their own. Built on software-craftsmanship. Covers Chart.yaml and values design, readable templates, secure Kubernetes defaults, schema validation, a test-first verification ladder (helm lint, helm template, ct, kubeconform, helm-unittest, Go terratest), upgrade safety, versioning, publishing, and the "map" every chart ships (README, MAINTAINING.md, values sections, upgrade notes). Use automatically whenever the work touches a Helm chart, even if the user never says "Helm": Chart.yaml, values*.yaml, values.schema.json, templates/*.yaml or *.tpl, _helpers.tpl, NOTES.txt, Chart.lock, ct.yaml, helm-docs READMEs, `helm` commands, or requests like "add a value", "bump the chart", "why does this render wrong", "scaffold a chart", "review this chart PR", "make this chart easier to maintain".
 metadata:
@@ -124,5 +124,3 @@ not run.
 | `references/maintainer-playbook.md` | step-by-step recipes for routine changes, and for adopting an inherited chart |
 | `references/review.md` | reviewing a chart or chart PR: checklist, severity order, anti-patterns |
 | `assets/chart-skeleton/` | scaffolding a new chart, or comparing an existing chart against a known-good layout |
-
-_Created using Anthropic Claude._

@@ -102,5 +102,3 @@ When you take over a chart nobody understands:
    each.
 5. **Fix behaviour last.** Each fix gets a test and a version bump. Breaking
    fixes are batched into one major with `UPGRADING.md`.
-
-_Created using Anthropic Claude._
