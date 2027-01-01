@@ -1,0 +1,148 @@
+# Values are grouped by section; every key has a "# --" comment that
+# helm-docs turns into the README. Keep defaults safe and the render
+# deterministic.
+
+image:
+  # -- Image repository. Required: the chart fails with a message if empty.
+  # Prefer cgr.dev/chainguard/<name> when an equivalent exists.
+  # @section -- Image
+  repository: ""
+  # -- Image tag. Empty means `.Chart.AppVersion`. Never `latest` in production.
+  # @section -- Image
+  tag: ""
+  # -- Image digest (`sha256:...`). When set it wins over `tag`.
+  # @section -- Image
+  digest: ""
+  # -- Kubernetes image pull policy.
+  # @section -- Image
+  pullPolicy: IfNotPresent
+
+# -- Names of existing Secrets used to pull the image.
+# @section -- Image
+imagePullSecrets: []
+
+# -- Number of pods. Ignored when `autoscaling` is managed elsewhere.
+# @section -- Workload
+replicaCount: 2
+
+# -- Port the container listens on.
+# @section -- Workload
+containerPort: 8080
+
+# -- Environment variables as a map (`NAME: value`); maps merge across values files.
+# @section -- Workload
+env: {}
+
+# -- CPU and memory requests and limits. Tune these; no CPU limit by default.
+# @section -- Workload
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
+
+probes:
+  # -- Readiness probe: can the pod serve traffic?
+  # @section -- Workload
+  readiness:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 10
+  # -- Liveness probe: is the process stuck? Must not depend on downstreams.
+  # @section -- Workload
+  liveness:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 20
+    failureThreshold: 3
+
+# -- Seconds Kubernetes waits after SIGTERM. Keep above preStop sleep plus drain time.
+# @section -- Workload
+terminationGracePeriodSeconds: 30
+
+service:
+  # -- Service type.
+  # @section -- Networking
+  type: ClusterIP
+  # -- Service port; traffic goes to the container's `http` port.
+  # @section -- Networking
+  port: 80
+
+ingress:
+  # -- Create an Ingress.
+  # @section -- Networking
+  enabled: false
+  # -- IngressClass name.
+  # @section -- Networking
+  className: ""
+  # -- Host name. Required when `ingress.enabled` is true.
+  # @section -- Networking
+  host: ""
+  # -- Extra Ingress annotations.
+  # @section -- Networking
+  annotations: {}
+
+serviceAccount:
+  # -- Create a ServiceAccount for the pods.
+  # @section -- Security
+  create: true
+  # -- Name of the ServiceAccount to use. Empty means the chart's full name.
+  # @section -- Security
+  name: ""
+  # -- Mount the API token. Leave false unless the app calls the Kubernetes API.
+  # @section -- Security
+  automountToken: false
+
+# -- Pod security context (Pod Security Standards: restricted).
+# @section -- Security
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- Container security context (Pod Security Standards: restricted).
+# @section -- Security
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+podDisruptionBudget:
+  # -- Create a PodDisruptionBudget. Recommended whenever `replicaCount` > 1.
+  # @section -- Availability
+  enabled: true
+  # -- Pods that may be unavailable during voluntary disruptions.
+  # @section -- Availability
+  maxUnavailable: 1
+
+# -- Spread pods across zones and nodes; ScheduleAnyway keeps small clusters schedulable.
+# @default -- zone and hostname spread, ScheduleAnyway
+# @section -- Availability
+topologySpread: true
+
+# -- Extra pod annotations (passed through verbatim).
+# @section -- Escape hatches
+podAnnotations: {}
+# -- Extra pod labels (passed through verbatim; never used in selectors).
+# @section -- Escape hatches
+podLabels: {}
+# -- Node selector (passed through verbatim).
+# @section -- Escape hatches
+nodeSelector: {}
+# -- Tolerations (passed through verbatim).
+# @section -- Escape hatches
+tolerations: []
+# -- Affinity (passed through verbatim).
+# @section -- Escape hatches
+affinity: {}
+
+# -- Override the chart name used in resource names.
+# @section -- Naming
+nameOverride: ""
+# -- Override the full resource name.
+# @section -- Naming
+fullnameOverride: ""

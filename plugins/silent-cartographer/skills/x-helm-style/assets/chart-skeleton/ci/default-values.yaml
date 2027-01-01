@@ -1,0 +1,6 @@
+# Smallest working configuration: used by `ct lint`, `ct install` and the
+# golden renders. Chainguard's free tier publishes :latest only, so CI uses it
+# here; production values pin `image.digest`.
+image:
+  repository: cgr.dev/chainguard/nginx
+  tag: latest

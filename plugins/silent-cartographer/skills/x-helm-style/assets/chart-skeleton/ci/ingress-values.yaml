@@ -1,0 +1,8 @@
+# Ingress enabled: covers ingress.yaml in lint, install and golden renders.
+image:
+  repository: cgr.dev/chainguard/nginx
+  tag: latest
+ingress:
+  enabled: true
+  className: nginx
+  host: example.local

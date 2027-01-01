@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/5bedeb98aaf92e7515c3f78d7ed2e8fea31293cc/src/schemas/json/claude-code-marketplace.json",
+  "name": "johnbuhay-marketplace",
+  "description": "Claude Code plugins by John Buhay for software and platform engineering.",
+  "owner": { "name": "John Buhay", "email": "buhaydev@gmail.com", "url": "https://johnbuhay.github.io/claude" },
+  "plugins": [
+    {
+      "name": "silent-cartographer",
+      "source": "./plugins/silent-cartographer",
+      "description": "Helm chart specialist that authors, changes, reviews, tests and documents Helm charts."
+    }
+  ]
+}

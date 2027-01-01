@@ -1,0 +1,9 @@
+.git/
+.DS_Store
+*.swp
+*.tmp
+*.orig
+ci/
+tests/
+README.md.gotmpl
+MAINTAINING.md
