@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "example.fullname" . }}-test-connection
+  labels:
+    {{- include "example.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: curl
+      # Chainguard's free tier publishes :latest only; pin a digest in production repos.
+      image: cgr.dev/chainguard/curl:latest
+      args: ["--fail", "--silent", "--show-error", "http://{{ include "example.fullname" . }}:{{ .Values.service.port }}/"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

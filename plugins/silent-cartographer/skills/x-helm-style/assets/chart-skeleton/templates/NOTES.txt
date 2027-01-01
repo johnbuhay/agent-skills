@@ -1,0 +1,14 @@
+{{ include "example.fullname" . }} is installed in namespace {{ .Release.Namespace }}.
+
+{{- if .Values.ingress.enabled }}
+Reach it at: http://{{ .Values.ingress.host }}/
+{{- else }}
+Reach it from your machine:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "example.fullname" . }} 8080:{{ .Values.service.port }}
+{{- end }}
+{{- if lt (int .Values.replicaCount) 2 }}
+
+NOTE: replicaCount < 2: a node drain or rollout can briefly leave no pod serving.
+{{- end }}
+
+Values and upgrade notes: see the chart README and UPGRADING.md.
