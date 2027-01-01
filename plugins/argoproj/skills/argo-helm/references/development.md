@@ -10,7 +10,7 @@ Read `CONTRIBUTING.md`, `AGENTS.md` and `ARCHITECTURE.md` in the repo; they are 
 
 - One chart per PR. Draft PR first. Conventional Commit title with the chart as scope: `fix(argo-cd): ...`.
 - DCO sign-off on every commit (`git commit -s`).
-- Keep the PR template and tick only what you verified. AI-assisted PRs add the checklist line from `AGENTS.md`, left unticked for the human.
+- Keep the PR template and tick only what you verified. AI-assisted PRs add the checklist line from `AGENTS.md`, left unticked for the verifier.
 - Exactly one change fragment per changed chart, even for docs-only changes. New charts add none.
 - Do not edit `version` or `artifacthub.io/changes`; the publish workflow writes them after merge.
 - New values need backwards-compatible defaults. Behaviour behind a value needs a `ci/` values file.

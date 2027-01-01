@@ -102,6 +102,3 @@ an ApplicationSet deletes its Applications and, by default, their resources.
 
 Primary sources: `docs/` in `argoproj/argo-cd` at the tag you run, and the
 [releases page](https://github.com/argoproj/argo-cd/releases).
-
-Created using Anthropic Claude. Keep on internal versions until a person has
-reviewed and verified it.

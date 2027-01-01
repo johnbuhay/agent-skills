@@ -21,7 +21,7 @@ in any of these releases. Confirm the running version first.
 - **Abort** returns traffic to stable and marks the Rollout `Degraded`. The spec
   still names the new version; nothing is written back to Git.
 - An `AnalysisRun` result drives the update: Successful continues, Failed or Error
-  aborts, Inconclusive pauses for a human.
+  aborts, Inconclusive pauses for supervisor.
 - The first revision skips steps and analysis.
 
 ## Decision rules
@@ -98,6 +98,3 @@ Then read [troubleshooting.md](references/troubleshooting.md).
 
 Upstream docs live under `docs/` in the repository (published at
 `argo-rollouts.readthedocs.io`); examples in `examples/` and `argoproj/rollouts-demo`.
-
-Created using Anthropic Claude. Keep on internal versions until a human has
-reviewed and verified the content.

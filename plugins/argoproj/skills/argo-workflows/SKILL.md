@@ -87,5 +87,3 @@ Retry deletes failed pods and their logs.
 | [development.md](references/development.md) | repo layout, build, test, codegen, PR rules |
 
 ---
-
-Created using Anthropic Claude. Keep on internal versions until a human has reviewed and verified the content.

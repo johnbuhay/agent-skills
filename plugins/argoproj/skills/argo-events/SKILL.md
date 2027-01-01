@@ -71,5 +71,3 @@ Do not do these without the user's explicit go-ahead (all mutate, several lose e
 | [networking-aws](references/networking-aws.md) | Istio ingress for webhooks; SQS/SNS with IRSA |
 | [upgrading](references/upgrading.md) | Version moves, STAN migration |
 | [development](references/development.md) | Contributing to argoproj/argo-events |
-
-Created using Anthropic Claude. Keep on internal versions until a human has reviewed and verified it.

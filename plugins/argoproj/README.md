@@ -2,8 +2,6 @@
 
 A Claude Code plugin for developing and operating the [Argo projects](https://github.com/argoproj).
 
-**Status (2027-01-01):** version 0.1.0. Passes `claude plugin validate`. Not yet used against a live cluster.
-
 ## Install
 
 ```text
@@ -48,5 +46,3 @@ python3 -m unittest discover -s plugins/argoproj/tests
 - **Recommendations** such as PromQL thresholds, ring rollouts and regional topology are judgment, not upstream guidance.
 - **Examples:** the Argo Workflows examples were not run through `argo lint`, and the Argo Rollouts YAML was not parsed or linted.
 - **`argo-ui`:** linking, tests and Storybook were not run.
-
-Created using Anthropic Claude. Keep on internal versions until a person has reviewed and verified it.
