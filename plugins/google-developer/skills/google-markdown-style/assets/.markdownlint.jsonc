@@ -1,0 +1,39 @@
+// markdownlint settings for Google's Markdown style guide.
+// Rules not listed keep the linter's defaults, which are not all from the guide.
+{
+  // ATX headings only.
+  "MD003": { "style": "atx" },
+  // Nested bullets indent 4 spaces.
+  "MD007": { "indent": 4 },
+  // No trailing spaces at all; break with a backslash.
+  "MD009": { "br_spaces": 0, "strict": true },
+  // 80 columns; headings, tables and code blocks are exempt. Lines that only
+  // exceed the limit because of a long URL are allowed by default.
+  "MD013": { "line_length": 80, "headings": false, "tables": false, "code_blocks": false },
+  // Off: the guide's shell example shows a prompt without output.
+  "MD014": false,
+  // Every heading unique, across the whole document.
+  "MD024": { "siblings_only": false },
+  // One H1.
+  "MD025": true,
+  // Off: the guide has no rule on punctuation in headings.
+  "MD026": false,
+  // Real numbering.
+  "MD029": { "style": "ordered" },
+  // "1." plus 2 spaces, "*" plus 3 spaces.
+  "MD030": { "ul_single": 3, "ul_multi": 3, "ol_single": 2, "ol_multi": 2 },
+  // Avoid HTML; anchors are needed for heading targets.
+  "MD033": { "allowed_elements": ["a"] },
+  // Off: the guide's own layout example uses bare URLs.
+  "MD034": false,
+  // Start with the title.
+  "MD041": true,
+  // Fenced blocks with a language.
+  "MD040": true,
+  "MD046": { "style": "fenced" },
+  // Off: tildes are allowed, but only to wrap backtick fences.
+  "MD048": false,
+  // Alt text and descriptive link text.
+  "MD045": true,
+  "MD059": true
+}

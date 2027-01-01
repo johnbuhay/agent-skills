@@ -10,11 +10,13 @@ on:
     paths:
       - 'skills/**'
       - 'agents/**'
+      - 'plugins/**'
   pull_request:
     branches: [main]
     paths:
       - 'skills/**'
       - 'agents/**'
+      - 'plugins/**'
       - 'scripts/build-discovery-index.mjs'
       - '.github/workflows/agent-skills-discovery.yaml'
   workflow_dispatch:

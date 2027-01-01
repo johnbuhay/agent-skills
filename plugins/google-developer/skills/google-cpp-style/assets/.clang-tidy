@@ -1,0 +1,9 @@
+# Untested starting point. Not from the Google style guide; tune per project.
+---
+Checks: >
+  -*,
+  google-*,
+  bugprone-*,
+  modernize-use-nullptr,
+  modernize-use-override
+HeaderFilterRegex: '.*'

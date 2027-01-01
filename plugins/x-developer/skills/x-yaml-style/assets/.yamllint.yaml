@@ -1,0 +1,10 @@
+---
+extends: default
+rules:
+  line-length:
+    max: 100
+  truthy:
+    # GitHub Actions uses `on:` as a key.
+    check-keys: false
+  octal-values: enable
+  document-start: disable

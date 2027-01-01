@@ -1,0 +1,6 @@
+# UNTESTED. Not from Google as a file; reflects the guide's stable settings.
+# Check `edition` against the crate. format_macro_matchers and
+# imports_granularity = "Module" also match the guide but need nightly rustfmt.
+edition = "2024"
+max_width = 100
+hex_literal_case = "Lower"

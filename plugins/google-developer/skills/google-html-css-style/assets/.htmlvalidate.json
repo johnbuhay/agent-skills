@@ -1,0 +1,9 @@
+{
+  "extends": ["html-validate:recommended", "html-validate:prettier"],
+  "rules": {
+    "attr-quotes": ["error", { "style": "double", "unquoted": true }],
+    "doctype-style": ["error", { "style": "lowercase" }],
+    "no-implicit-close": "off",
+    "prefer-tbody": "off"
+  }
+}

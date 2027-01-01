@@ -1,0 +1,17 @@
+default namespace = "https://example.com/library/2026"
+
+start = library
+library = element library { book* }
+book = element book {
+  attribute xml:id { xsd:ID },
+  attribute format { "hardback" | "paperback" },
+  title, informationUri, added, weight?
+}
+title = element title { attribute xml:lang { xsd:language }, text }
+informationUri = element informationUri { attribute href { xsd:anyURI }, empty }
+added = element added { attribute value { xsd:dateTime }, empty }
+weight = element weight {
+  attribute value { xsd:double },
+  attribute unit { "kg" },
+  empty
+}

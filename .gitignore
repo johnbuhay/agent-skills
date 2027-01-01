@@ -3,4 +3,7 @@ dist
 site
 node_modules
 
-/bin/agent-plugin-marketplace
+# Company-specific files stay local
+*-work.*
+*-work-*
+*.work.*

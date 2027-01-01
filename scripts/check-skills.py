@@ -8,8 +8,11 @@
 Usage:
   uv run scripts/check-skills.py [SKILL.md ...]
 
-With no arguments, checks every skills/*/SKILL.md in this repository. Only reads
-files. Exits 1 if any skill has a problem.
+With no arguments, checks every skills/*/SKILL.md and plugins/*/skills/*/SKILL.md
+in this repository. Only reads files. Exits 1 if any skill has a problem.
+
+Looser in one way: skills under plugins/ may set argument-hint, a Claude Code
+field that is not in the specification.
 
 Stricter than the specification in one way: names must be ASCII, as
 build-discovery-index.mjs requires. The 500-line limit is a recommendation in
@@ -24,6 +27,8 @@ from pathlib import Path
 import yaml
 
 FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+# Claude Code extensions, accepted only for plugin skills.
+CLAUDE_FIELDS = {"argument-hint"}
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,7 +53,9 @@ def check(path):
         return ["frontmatter is not a mapping"]
 
     problems = []
-    unknown = sorted(str(key) for key in set(front) - FIELDS)
+    in_plugin = path.resolve().is_relative_to(ROOT / "plugins")
+    allowed = FIELDS | CLAUDE_FIELDS if in_plugin else FIELDS
+    unknown = sorted(str(key) for key in set(front) - allowed)
     if unknown:
         problems.append(f"fields not in the specification: {', '.join(unknown)}")
 
@@ -62,7 +69,7 @@ def check(path):
         problems.append("description must be 1-1024 characters")
     if "compatibility" in front and not text_of_length(front["compatibility"], 500):
         problems.append("compatibility must be 1-500 characters")
-    for field in ("license", "allowed-tools"):
+    for field in ("license", "allowed-tools", "argument-hint"):
         if field in front and not isinstance(front[field], str):
             problems.append(f"{field} must be a string")
 
@@ -85,7 +92,7 @@ def check(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("paths", nargs="*", type=Path, metavar="SKILL.md")
-    paths = parser.parse_args().paths or sorted(ROOT.glob("skills/*/SKILL.md"))
+    paths = parser.parse_args().paths or sorted([*ROOT.glob("skills/*/SKILL.md"), *ROOT.glob("plugins/*/skills/*/SKILL.md")])
     if not paths:
         print("no SKILL.md files found", file=sys.stderr)
         return 1

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/5bedeb98aaf92e7515c3f78d7ed2e8fea31293cc/src/schemas/json/claude-code-plugin-manifest.json",
+  "name": "x-ws-system",
+  "description": "The workspace-maintainer agent plus every skill it preloads: git identity, mise-vs-Homebrew tool install, pipx repair, repo-cache sync, project-branch, Jira-style epic/ticket directories, a monthly work log, Claude plugin marketplace updates, personal wiki sync, and Prometheus metric sampling - all profile- and config-driven, with wiki-ws, the 10-page private wiki they point to for depth. Self-contained and company-neutral: no dependency on any company-specific extension.",
+  "version": "0.1.0",
+  "author": { "name": "John Buhay" },
+  "keywords": ["workspace", "tooling", "git", "automation", "house-rules"]
+}

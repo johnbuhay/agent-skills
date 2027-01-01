@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/5bedeb98aaf92e7515c3f78d7ed2e8fea31293cc/src/schemas/json/claude-code-plugin-manifest.json",
+  "name": "google-developer",
+  "description": "Write, review and refactor code and docs to Google's published style guides: the google-developer agent plus all twelve skills it preloads (Bash, C++, Go, Objective-C, Python, Rust, TypeScript, HTML/CSS, Markdown, XML, Terraform, developer documentation). Style only, no design/craftsmanship dependency. Includes a PostToolUse hook that reminds the agent which lint/format command applies after an Edit or Write. The house-rule x-*-style skills (Makefile, Terragrunt, YAML) moved to the separate x-developer plugin.",
+  "version": "0.4.0",
+  "author": { "name": "John Buhay" },
+  "keywords": ["google-style", "code-review", "style-guide"]
+}

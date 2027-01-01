@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: web, namespace: argocd}
+spec:
+  project: shop
+  destination: {name: prod-east, namespace: shop}
+  source: {repoURL: "https://example.invalid/repo.git", path: web, targetRevision: v1.2.3}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata: {name: web}
+spec:
+  selector: {matchLabels: {app: web}}
+  template: {}
+  strategy:
+    canary:
+      steps: [{setWeight: 20}, {pause: {}}]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: EventBus
+metadata: {name: default}
+spec: {jetstream: {version: "2.10.10", replicas: 3, persistence: {volumeSize: 10Gi}}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: ignored}

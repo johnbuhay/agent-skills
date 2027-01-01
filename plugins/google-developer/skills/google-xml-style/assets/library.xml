@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="https://example.com/library/2026">
+  <book xml:id="b1" format="hardback">
+    <title xml:lang="en">An Example Title</title>
+    <informationUri href="https://example.com/b1"/>
+    <added value="2026-12-24T15:00:00Z"/>
+    <weight value="0.45" unit="kg"/>
+  </book>
+</library>

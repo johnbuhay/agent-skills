@@ -1,0 +1,20 @@
+---
+# Each value below is written so YAML 1.1 and 1.2 parsers agree on its type.
+service:
+  name: checkout
+  replicas: 3
+  enabled: true
+  region: "no"         # country code, not a boolean
+  version: "1.20"      # keeps the trailing zero
+  fileMode: "0755"     # a string; use the number only if the tool wants one
+  windowStart: "22:30" # YAML 1.1 reads unquoted digits-colon-digits as base 60
+  owner: null
+  args:
+    - --log-level=info
+    - --port=8080
+  script: |
+    set -euo pipefail
+    echo "starting"
+  summary: >-
+    Folded into one line,
+    with no trailing newline.

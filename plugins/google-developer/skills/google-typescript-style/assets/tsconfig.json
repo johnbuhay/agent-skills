@@ -1,0 +1,17 @@
+{
+  // Not from the Google guide. A strict base for TypeScript 6 and later on Node.
+  "compilerOptions": {
+    "target": "es2025",
+    "module": "nodenext",
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    // The guide's exported-API annotations. Needs "declaration".
+    "declaration": true,
+    "isolatedDeclarations": true
+  },
+  "include": ["src"]
+}

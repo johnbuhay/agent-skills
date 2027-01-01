@@ -1,0 +1,6 @@
+# Untested. Objective-C settings on top of clang-format's Google preset.
+# Has no C or C++ section: add one if the project also formats C or C++ files or headers.
+---
+Language: ObjC
+BasedOnStyle: Google
+ColumnLimit: 100
