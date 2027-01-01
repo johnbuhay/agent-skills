@@ -35,7 +35,7 @@ Use what the repo already uses. For a new repo:
   the chart's maintainers are not Go developers.
 - **Go terratest** (`helm.RenderTemplate` and `helm.UnmarshalK8SYaml` into
   `appsv1.Deployment`) suits repos that already have Go, or that need typed
-  assertions across many charts. Follow `go-development`: table-driven
+  assertions across many charts. Follow `go-development` if it is available: table-driven
   tests, one fixture per behaviour, `t.Parallel()`, and helpers in one file.
 
 ```yaml

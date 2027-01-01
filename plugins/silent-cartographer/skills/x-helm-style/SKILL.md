@@ -15,8 +15,9 @@ newcomer can maintain without the original author. When clever and obvious
 conflict, choose obvious.
 
 Foundation: `software-craftsmanship` (simple design, TDD, SOLID, smells).
-Load it alongside this skill. Use `go-development` for Go render tests and
-`helm-values-docs` (if present) for helm-docs syntax in depth. Where a repo's
+Load it alongside this skill if it is available. Also if available, load
+`go-development` for Go render tests and `helm-values-docs` for helm-docs syntax
+in depth. Where a repo's
 own conventions or process differ, the repo wins. Read the nearest existing chart
 in the repo before writing a new one.
 
