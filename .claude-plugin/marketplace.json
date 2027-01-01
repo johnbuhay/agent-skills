@@ -4,40 +4,10 @@
   "description": "Claude Code plugins by John Buhay: Argo project operations, Google style guides, Google SRE practice, software craftsmanship, Makefile, Terragrunt and YAML house rules, and engineering workspace maintenance.",
   "owner": { "name": "John Buhay", "email": "buhaydev@gmail.com", "url": "https://johnbuhay.github.io/claude" },
   "plugins": [
-    {
-      "name": "argoproj",
-      "source": "./plugins/argoproj",
-      "description": "Develop and operate the Argo projects: Argo CD, Argo Workflows, Argo Events, Argo Rollouts, argo-helm and argo-ui. Skills, operator and developer agents, read-only triage, manifest lint, and a confirm-before-destroy hook."
-    },
-    {
-      "name": "google-developer",
-      "source": "./plugins/google-developer",
-      "description": "Write, review and refactor code and docs to Google's published style guides: the google-developer agent plus all twelve skills it preloads (Bash, C++, Go, Objective-C, Python, Rust, TypeScript, HTML/CSS, Markdown, XML, Terraform, developer documentation). Style only, no design/craftsmanship dependency. Includes a PostToolUse hook that reminds the agent which lint/format command applies after an Edit or Write. The house-rule x-*-style skills (Makefile, Terragrunt, YAML) moved to the separate x-developer plugin."
-    },
-    {
-      "name": "google-sre",
-      "source": "./plugins/google-sre",
-      "description": "Site reliability engineering strictly from Google SRE practice: the google-sre agent plus the private wiki-sre wiki and the six sre-* practice skills (incident response, SLOs, toil and load, system design, safe change, team practice) it preloads."
-    },
-    {
+        {
       "name": "silent-cartographer",
       "source": "./plugins/silent-cartographer",
       "description": "Helm chart specialist that authors, changes, reviews, tests and documents Helm charts."
-    },
-    {
-      "name": "software-craftsmanship",
-      "source": "./plugins/software-craftsmanship",
-      "description": "Language-neutral software-craftsmanship foundation (simple design, TDD, SOLID, component cohesion/coupling, refactoring) plus wiki-craft, a 28-page private wiki on architecture, DDD, testing strategy, patterns and process for going deeper than the skill's short rules."
-    },
-    {
-      "name": "x-developer",
-      "source": "./plugins/x-developer",
-      "description": "The x-developer agent plus every skill it preloads: the three house-rule x-*-style skills (Makefile, Terragrunt, YAML, none of which Google publishes a guide for) and wiki-x, the 12-page private wiki they point to for depth. Self-contained: no dependency on google-developer or software-craftsmanship."
-    },
-    {
-      "name": "x-ws-system",
-      "source": "./plugins/x-ws-system",
-      "description": "The workspace-maintainer agent plus every skill it preloads: git identity, mise-vs-Homebrew tool install, pipx repair, repo-cache sync, project-branch, Jira-style epic/ticket directories, a monthly work log, Claude plugin marketplace updates, personal wiki sync, and Prometheus metric sampling - all profile- and config-driven, with wiki-ws, the 10-page private wiki they point to for depth. Self-contained and company-neutral: no dependency on any company-specific extension."
     }
   ]
 }
