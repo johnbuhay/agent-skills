@@ -7,6 +7,7 @@
     {
       "name": "silent-cartographer",
       "source": "./plugins/silent-cartographer",
+      "category": "kubernetes",
       "description": "Helm chart specialist that authors, changes, reviews, tests and documents Helm charts."
     }
   ]
