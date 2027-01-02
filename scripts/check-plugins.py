@@ -59,8 +59,32 @@ def check_go(package, env):
         subprocess.run(["bash", package / "tests" / script], cwd=package, env=go_env, check=True)
 
 
+def check_install(work, env, catalog, packages):
+    """Use a separate configuration so installed plugins cannot mask inline loading."""
+    config = work / "installed"
+    isolated = dict(env, CLAUDE_CONFIG_DIR=str(config))
+    run("claude", "plugin", "marketplace", "add", ROOT, cwd=work, env=isolated)
+    for package in packages:
+        name = f"{package.name}@{catalog['name']}"
+        run("claude", "plugin", "install", name, cwd=work, env=isolated)
+    plugins = json.loads(run("claude", "plugin", "list", "--json", cwd=work, env=isolated))
+    enabled = {p["id"]: p for p in plugins if p["enabled"]}
+    for package in packages:
+        name = f"{package.name}@{catalog['name']}"
+        version = json.loads((package / ".claude-plugin/plugin.json").read_text())["version"]
+        if enabled.get(name, {}).get("version") != version:
+            raise SystemExit(f"Installation failed for {name} {version}")
+        installed = Path(enabled[name]["installPath"])
+        for path in package.rglob("*"):
+            if path.is_file() and "__pycache__" not in path.parts:
+                copy = installed / path.relative_to(package)
+                if not copy.is_file() or copy.read_bytes() != path.read_bytes():
+                    raise SystemExit(f"Missing or changed installed resource: {copy}")
+        print(f"Verified installed files for {name} {version}")
+
+
 def main():
-    for tool in ("claude", "helm", "uv", "go", "bash"):
+    for tool in ("claude", "helm", "uv", "go", "bash", "node"):
         if not shutil.which(tool):
             raise SystemExit(f"Missing {tool} on PATH")
     with tempfile.TemporaryDirectory() as tmp:
@@ -70,7 +94,8 @@ def main():
         catalog = ROOT / ".claude-plugin/marketplace.json"
         run("claude", "plugin", "validate", ROOT, cwd=work, env=env)
         packages = []
-        for entry in json.loads(catalog.read_text())["plugins"]:
+        marketplace = json.loads(catalog.read_text())
+        for entry in marketplace["plugins"]:
             package = work / entry["name"]
             shutil.copytree(ROOT / entry["source"], package, symlinks=True)
             manifest = json.loads((package / ".claude-plugin/plugin.json").read_text())
@@ -81,6 +106,12 @@ def main():
             check_load([package], work, env)
             packages.append(package)
         check_load(packages, work, env)
+        check_install(work, env, marketplace, packages)
+        subprocess.run(["python3", ROOT / "scripts/test-plugin-behavior.py"],
+                       cwd=work, env=env, check=True)
+        subprocess.run(["uv", "run", "--script", ROOT / "scripts/check-skills.py",
+                        work / "go-development/skills/go-development/SKILL.md"],
+                       cwd=work, env=env, check=True)
         if os.environ.get("WORKSPACE_PLUGINS"):
             extras = sorted(p.parent.parent for p in Path(os.environ["WORKSPACE_PLUGINS"]).resolve()
                             .glob("*/.claude-plugin/plugin.json"))

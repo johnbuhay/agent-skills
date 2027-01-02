@@ -250,6 +250,58 @@ CHECKS = {
 }
 
 
+# Validate only the structures traversed by the rules. Lists describe an
+# element type and "*" matches a named entry such as spec.webhook.orders.
+CONTAINER = {"command": [str], "args": [str]}
+TEMPLATE = {
+    "dag": {"tasks": [dict]}, "retryStrategy": dict,
+    "container": CONTAINER, "script": CONTAINER,
+    "outputs": {"artifacts": [{"s3": {"key": str}}]},
+}
+WORKFLOW = {"templates": [TEMPLATE], "templateDefaults": TEMPLATE}
+ANALYSIS = {"metrics": [dict]}
+SPEC_FIELDS = {
+    "Application": {
+        "source": dict, "destination": dict, "sources": [dict],
+        "syncPolicy": {"automated": dict, "syncOptions": [str]},
+    },
+    "AppProject": {"sourceRepos": [str], "destinations": [dict]},
+    "ApplicationSet": {"goTemplateOptions": [str]},
+    "Workflow": WORKFLOW, "WorkflowTemplate": WORKFLOW, "ClusterWorkflowTemplate": WORKFLOW,
+    "CronWorkflow": {"workflowSpec": WORKFLOW},
+    "Rollout": {
+        "minReadySeconds": int, "progressDeadlineSeconds": int,
+        "strategy": {"blueGreen": dict, "canary": {
+            "steps": [{"setHeaderRoute": {"name": str}, "setMirrorRoute": {"name": str}}],
+            "trafficRouting": {"managedRoutes": [{"name": str}]},
+        }},
+    },
+    "AnalysisTemplate": ANALYSIS, "ClusterAnalysisTemplate": ANALYSIS,
+    "Sensor": {
+        "triggers": [{"template": dict}],
+        "dependencies": [{"filters": {"data": [{"value": [str]}]}}],
+    },
+    "EventSource": {key: {"*": dict} for key in
+                    ("webhook", "sns", "github", "gitlab", "slack", "bitbucketserver")},
+    "EventBus": {"jetstream": dict},
+}
+
+
+def shape_errors(value, schema, path):
+    expected = schema if isinstance(schema, type) else type(schema)
+    if type(value) is not expected:
+        label = {dict: "a mapping", list: "a list", int: "an integer", str: "a string"}
+        yield ERROR, "invalid-shape", f"{path} must be {label[expected]}"
+    elif isinstance(schema, list):
+        for index, item in enumerate(value):
+            yield from shape_errors(item, schema[0], f"{path}[{index}]")
+    elif isinstance(schema, dict):
+        for key, item in value.items():
+            child = schema.get(key, schema.get("*"))
+            if child is not None:
+                yield from shape_errors(item, child, f"{path}.{key}")
+
+
 def lint(doc):
     """Return findings for one parsed document."""
     if not isinstance(doc, dict) or not str(doc.get("apiVersion", "")).startswith("argoproj.io/"):
@@ -261,19 +313,11 @@ def lint(doc):
         if key in doc and not isinstance(doc[key], dict):
             return [(ERROR, "invalid-shape", f"{key} must be a mapping")]
     spec = doc.get("spec", {})
-    if kind == "Application":
-        for key in ("source", "destination"):
-            if key in spec and not isinstance(spec[key], dict):
-                return [(ERROR, "invalid-shape", f"spec.{key} must be a mapping")]
-        sources = spec.get("sources", [])
-        if not isinstance(sources, list) or not all(isinstance(s, dict) for s in sources):
-            return [(ERROR, "invalid-shape", "spec.sources must be a list of mappings")]
+    problems = list(shape_errors(spec, SPEC_FIELDS.get(kind, {}), "spec"))
+    if problems:
+        return problems
     check = CHECKS.get(kind)
-    try:
-        return list(dict.fromkeys(check(doc))) if check else []
-    except (AttributeError, TypeError, KeyError, IndexError):
-        # A malformed nested value must not prevent checking later documents.
-        return [(ERROR, "invalid-shape", "check nested field types against the CRD")]
+    return list(dict.fromkeys(check(doc))) if check else []
 
 
 def objects(docs):

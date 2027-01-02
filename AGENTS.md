@@ -26,7 +26,7 @@ Preserve upstream attribution and licenses.
 ## Verification and releases
 
 Run `make check-plugins` for marketplace changes with Claude Code, Python 3.10+,
-uv, Helm, Bash and Go 1.22+ with race support on PATH. Use temporary fixtures with no production credentials.
+uv, Helm, Bash, Node.js 22+ and Go 1.22+ with race support on PATH. Use temporary fixtures with no production credentials.
 For a workspace integration check, set WORKSPACE_PLUGINS to the absolute
 directory containing the local plugins. Follow scripts/plugin-scenarios.md for
 model checks. Report skipped checks separately.

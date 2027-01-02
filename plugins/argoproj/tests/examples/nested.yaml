@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+spec:
+  syncPolicy:
+    syncOptions: [{bad: value}]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+spec:
+  templates:
+    - dag:
+        tasks: [{name: ok}, false]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+spec:
+  strategy:
+    canary:
+      steps:
+        - setHeaderRoute: {name: [bad]}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+spec:
+  webhook:
+    orders: invalid
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+spec:
+  dependencies:
+    - filters:
+        data:
+          - value: bad
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: after-nested
+spec: {}

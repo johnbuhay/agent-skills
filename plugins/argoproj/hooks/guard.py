@@ -13,7 +13,7 @@ import re
 import shlex
 import sys
 
-ARGO_NAME = re.compile(r"(?<![a-z0-9])argo(?:cd|proj|rollouts|workflows|events)?(?![a-z0-9])", re.I)
+ARGO_NAME = re.compile(r"(?<![a-z0-9])argo(?:cd|proj|rollouts|workflows|events)?[0-9]*(?![a-z0-9])", re.I)
 ARGO_WORD = re.compile(r"^(applications?|apps?|appsets?|applicationsets?|appprojects?|appprojs?|"
                        r"rollouts?|ro|workflows?|wf|workflowtemplates?|wftmpl|cronworkflows?|cwf|cronwf|cwft|"
                        r"clusterworkflowtemplates?|eventsources?|sensors?|eventbus|analysis(run|template)s?)"

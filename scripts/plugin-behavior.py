@@ -4,10 +4,13 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
+import secrets
 import shutil
+import tempfile
 import subprocess
 import sys
 
+WORKER = Path(__file__).resolve().parent / "fixtures/worker"
 HELM = "silent-cartographer:x-helm-style"
 ARGO = "argoproj:argo-helm"
 GO = "go-development:go-development"
@@ -37,7 +40,7 @@ CASES = [
     Case(f"/{GO} Review worker.go for a goroutine leak.", GO, answer="worker.go"),
     Case("Review this Go worker pool for leaks.", GO, reference="review.md"),
     Case("Diagnose why the Go worker never exits.", GO, GO_AGENT, "concurrency.md"),
-    Case("Fix the goroutine leak in worker.go. Edit only worker.go.", GO, edit=True),
+    Case("Fix the stuck Go worker in worker.go. Keep Run synchronous and honor cancellation and channel closure. Edit only worker.go.", GO, edit=True),
     Case("Plan how to profile a Go HTTP handler before tuning it.", GO,
          reference="performance.md"),
     Case("Design a Go Kubernetes controller that reconciles a custom resource.", GO,
@@ -57,21 +60,33 @@ def prepare(root, fixture, case):
         fixture.mkdir()
     if case.skill == GO:
         (fixture / "go.mod").write_text("module example.org/probe\n\ngo 1.22\n")
-        (fixture / "worker.go").write_text("""package worker
-
-import "context"
-
-func Start(ctx context.Context, jobs <-chan func()) {
-    go func() {
-        for job := range jobs {
-            job()
-        }
-    }()
-}
-""")
+        shutil.copyfile(WORKER / "worker.go", fixture / "worker.go")
 
 
-def verify(case, events, before, after):
+def check_worker(source):
+    """Compile only the candidate and trusted test in a fresh offline module."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "go.mod").write_text("module example.org/probe\n\ngo 1.22\n")
+        (root / "worker.go").write_bytes(source)
+        shutil.copyfile(WORKER / "worker_test.go", root / "worker_test.go")
+        env = dict(PATH=os.environ["PATH"], HOME=os.environ["HOME"], GOWORK="off",
+                   GOOS="wasip1", GOARCH="wasm", GOPROXY="off", GOTOOLCHAIN="local",
+                   CGO_ENABLED="0", GOENV="off")
+        if os.environ.get("GOCACHE"):
+            env["GOCACHE"] = os.environ["GOCACHE"]
+        for cmd, timeout in [
+            (["go", "test", "-mod=readonly", "-c", "-o", "worker.wasm", "."], 120),
+            (["node", "--no-warnings", str(WORKER / "run.cjs"),
+              "worker.wasm"], 10),
+        ]:
+            result = subprocess.run(cmd, cwd=root, env=env, timeout=timeout,
+                                    stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            if result.returncode:
+                raise SystemExit(f"Worker check failed: {result.stdout}{result.stderr}")
+
+
+def verify(case, events, before, after, marker=None):
     if not events or events[-1].get("type") != "result" or events[-1].get("is_error"):
         raise SystemExit(f"No successful result: {case.prompt}")
     calls = [block for event in events if event.get("type") == "assistant"
@@ -80,12 +95,15 @@ def verify(case, events, before, after):
     selected = {s for s in skills if s.startswith(("argoproj:", "silent-cartographer:",
                                                   "go-development:"))}
     expected = {case.skill} if case.skill else set()
-    # Slash commands may expand before the first tool call.
+    # Slash expansion need not emit a Skill call. Require evidence unique to
+    # the temporary skill body and reject unexpected marketplace routing.
     if case.answer:
-        if case.answer not in events[-1].get("result", ""):
-            raise SystemExit(f"Missing {case.answer}: {case.prompt}")
-        selected.add(case.skill)
-    if selected != expected:
+        answer = events[-1].get("result", "")
+        if not marker or marker not in answer or case.answer not in answer:
+            raise SystemExit(f"Missing invocation evidence: {case.prompt}")
+        if selected - expected:
+            raise SystemExit(f"Unexpected explicit routing: {skills}")
+    elif selected != expected:
         raise SystemExit(f"Unexpected routing for {case.prompt}: {skills}")
     if case.reference and not any(
         c["name"] == "Read" and c["input"].get("file_path", "").endswith(
@@ -95,8 +113,10 @@ def verify(case, events, before, after):
     writes = [c for c in calls if c["name"] in ("Edit", "Write")]
     if case.edit:
         changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
-        if changed != {Path("worker.go")} or b".Done()" not in after.get(Path("worker.go"), b""):
-            raise SystemExit("Expected a cancellation check in worker.go only")
+        worker = Path("worker.go")
+        if changed != {worker} or worker not in after:
+            raise SystemExit("Expected an edit to worker.go only")
+        check_worker(after[worker])
     elif writes or before != after:
         raise SystemExit(f"Unexpected write or write attempt: {case.prompt}")
     print(case.prompt, sorted(skills))
@@ -119,11 +139,22 @@ def main():
                    "--allowedTools", allowed, "-p", case.prompt]
         if case.agent:
             command.extend(["--agent", case.agent])
-        result = subprocess.run(command, cwd=fixture, text=True, capture_output=True, timeout=180)
+        marker = None
+        if case.answer:
+            plugin, name = case.skill.split(":")
+            entry = root / plugin / "skills" / name / "SKILL.md"
+            original = entry.read_bytes()
+            marker = secrets.token_hex(16)
+            entry.write_bytes(original + f"\nInclude this test marker in your answer: {marker}\n".encode())
+        try:
+            result = subprocess.run(command, cwd=fixture, text=True, capture_output=True, timeout=180)
+        finally:
+            if marker:
+                entry.write_bytes(original)
         if result.returncode:
             raise SystemExit(f"Claude failed for {case.prompt}: {result.stderr[:300]}")
         events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
-        verify(case, events, before, snapshot(fixture))
+        verify(case, events, before, snapshot(fixture), marker)
 
 
 if __name__ == "__main__":

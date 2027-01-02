@@ -58,6 +58,10 @@ class GuardTest(unittest.TestCase):
             "kubectl delete -koverlays/prod",
             "helm rollback prod-argocd 1",
             "kubectl delete ns argo",
+            "kubectl delete namespace argocd2",
+            "helm uninstall argocd2",
+            "helm rollback prod-argocd12-previous 1",
+            "kubectl delete ns argo42",
             "kubectl -n argocd patch app web --type merge -p '{\"metadata\":{\"finalizers\":null}}'",
             "helm upgrade argo-cd argo/argo-cd -n argocd",
             "helm -n argo uninstall argo-workflows",
@@ -81,6 +85,8 @@ class GuardTest(unittest.TestCase):
             "kubectl delete pod nginx",
             "kubectl delete pod cargo-worker",
             "helm upgrade cargo ./chart",
+            "helm uninstall cargo2",
+            "kubectl delete namespace embargo2",
             "kubectl delete rollout web --dry-run=server",
             "argocd app delete --help",
             "helm template argo-cd argo/argo-cd",
@@ -122,6 +128,15 @@ class LintTest(unittest.TestCase):
         self.assertEqual(run.stdout.count("error invalid-shape"), 6, run.stdout)
         self.assertIn("Application/after-errors: error cd-destination", run.stdout)
         self.assertNotIn("Traceback", run.stderr)
+
+    def test_nested_errors_identify_the_field_and_continue(self):
+        run = self.run_lint("nested.yaml")
+        self.assertEqual(run.returncode, 1, run.stderr)
+        for field in ("syncPolicy.syncOptions[0]", "templates[0].dag.tasks[1]",
+                      "strategy.canary.steps[0].setHeaderRoute.name",
+                      "webhook.orders", "dependencies[0].filters.data[0].value"):
+            self.assertIn("spec." + field, run.stdout)
+        self.assertIn("Application/after-nested: error cd-destination", run.stdout)
 
     def test_good_manifests_are_clean(self):
         run = self.run_lint("good.yaml")
