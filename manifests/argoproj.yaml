@@ -1,5 +1,5 @@
 name: argoproj
-version: 0.1.2
+version: 0.1.3
 category: kubernetes
 description: "Develop and operate the Argo projects: Argo CD, Argo Workflows, Argo Events, Argo Rollouts, argo-helm and argo-ui. Skills, operator and developer agents, read-only triage, manifest lint, and a confirm-before-destroy hook."
 keywords: ["argo-cd", "argo-workflows", "argo-events", "argo-rollouts", "gitops", "kubernetes"]

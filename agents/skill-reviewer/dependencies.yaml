@@ -1,2 +1,2 @@
-required: [skill-migration]
+required: [agent-context-engineering, skill-migration]
 optional: []

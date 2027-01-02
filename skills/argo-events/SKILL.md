@@ -1,6 +1,9 @@
 ---
 name: argo-events
 description: "Operate, troubleshoot, author, secure, upgrade and contribute to Argo Events: EventSource, Sensor, Trigger and EventBus (JetStream, Kafka, deprecated NATS Streaming), every event source type, dependencies, filters, conditions, parameterization, retries, at-least-once delivery, dead-letter triggers, HA, RBAC, webhook authentication, Istio ingress for webhooks, AWS SQS/SNS with IRSA, Prometheus metrics and Argo Workflows triggers. Use when the user mentions argo-events, an argoproj.io EventSource, Sensor or EventBus manifest, events not firing, duplicate or lost events, a webhook returning errors, an eventbus-*-js pod, argo_events_* metrics, upgrading argo-events, or working in the argoproj/argo-events repository."
+metadata:
+  short_description: Connect event sources to triggers and troubleshoot missed events.
+  category: Platform
 ---
 
 # Argo Events

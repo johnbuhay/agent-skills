@@ -1,6 +1,9 @@
 ---
 name: argo-workflows
 description: "Operate, troubleshoot, author, secure, tune, upgrade and contribute to Argo Workflows. Use when working with Workflow, WorkflowTemplate, ClusterWorkflowTemplate or CronWorkflow manifests, the argo CLI, workflow-controller, argo-server or argoexec; for stuck, Pending or failed workflows and pods, DAG/steps, parameters, artifacts, S3 with IRSA or EKS Pod Identity, retries, locks, memoization, TTL and pod GC, workflow archive, RBAC, SSO, controller scaling, metrics, Istio sidecar problems, CI/CD or data pipelines, Hera, or 3.x to 4.x upgrades."
+metadata:
+  short_description: Build, schedule and troubleshoot Kubernetes workflows with Argo.
+  category: Platform
 ---
 
 # Argo Workflows

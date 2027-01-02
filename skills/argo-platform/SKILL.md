@@ -1,6 +1,9 @@
 ---
 name: argo-platform
 description: How the Argo projects fit together and which to use. Use for designing a GitOps or delivery platform, combining Argo CD with Rollouts, Workflows and Events, choosing between them or alternatives inside the family, fleet and multi-cluster topology, promotion across environments, or a problem that spans more than one Argo project.
+metadata:
+  short_description: Design GitOps platforms with Argo CD, Rollouts, Workflows and Events.
+  category: Platform
 ---
 
 # Argo as a platform

@@ -17,7 +17,7 @@ Run these commands in Claude Code to install the plugins you need.
 /plugin install silent-cartographer@johnbuhay-marketplace
 ```
 
-- [agent-skill-engineering](plugins/agent-skill-engineering/README.md) helps import and review skills.
+- [agent-skill-engineering](plugins/agent-skill-engineering/README.md) covers Claude Code and Codex customization reviews and skill imports.
 - [python-development](plugins/python-development/README.md) covers Python CLIs, packages, services and profiling.
 - [argoproj](plugins/argoproj/README.md) covers Argo development, operations and chart configuration.
 - [go-development](plugins/go-development/README.md) covers Go engineering, testing and profiling.
@@ -55,6 +55,7 @@ confirmation hook is available only with the marketplace plugin.
 
 | Standalone skill | Marketplace invocation |
 |---|---|
+| `/agent-context-engineering` | `/agent-skill-engineering:agent-context-engineering` |
 | `/skill-migration` | `/agent-skill-engineering:skill-migration` |
 | `/python-development` | `/python-development:python-development` |
 | `/helm-cartography` | `/silent-cartographer:x-helm-style` |

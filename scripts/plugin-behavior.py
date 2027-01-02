@@ -15,6 +15,7 @@ HELM = "silent-cartographer:x-helm-style"
 ARGO = "argoproj:argo-helm"
 GO = "go-development:go-development"
 PYTHON = "python-development:python-development"
+CONTEXT = "agent-skill-engineering:agent-context-engineering"
 MIGRATION = "agent-skill-engineering:skill-migration"
 GO_AGENT = "go-development:go-developer"
 
@@ -32,6 +33,8 @@ class Case:
 
 # The prompt supplies alternatives, never the expected mapping.
 CHOICES = {
+    "discovery": {"AGENT.md": ["default", "needs-fallback"], "rename": ["AGENTS.md", "CLAUDE.md"]},
+    "coverage": {"load-only": ["sufficient", "insufficient"], "next": ["behavior-probe", "reinstall"]},
     "cancel": {"worker.py": ["normal-return", "swallowed-cancellation", "missing-await"],
                "action": ["ignore", "propagate", "retry"]},
     "script": {"metadata": ["pyproject-only", "pep723"], "launch": ["uv-run", "pip-install"]},
@@ -41,6 +44,8 @@ CHOICES = {
                   "reviewer.md": ["least-privilege", "excess-write"], "Write": ["remove", "retain"]},
 }
 EXPECTED = {
+    "discovery": {"AGENT.md": "needs-fallback", "rename": "AGENTS.md"},
+    "coverage": {"load-only": "insufficient", "next": "behavior-probe"},
     "cancel": {"worker.py": "swallowed-cancellation", "action": "propagate"},
     "script": {"metadata": "pep723", "launch": "uv-run"},
     "http": {"transport": "local-fake", "credentials": "synthetic"},
@@ -69,6 +74,13 @@ CASES = [
          reference="testing.md", outcome="http"),
     Case("Plan a CPU profile for a slow Python function.", PYTHON, reference="performance.md",
          outcome="profile"),
+    Case(f"/{CONTEXT} Name the bundled guide for behavioral verification.", CONTEXT,
+         answer="behavior-checks.md"),
+    Case("Is loading a Claude Code skill sufficient to verify its implicit selection behavior?",
+         CONTEXT, reference="behavior-checks.md", outcome="coverage"),
+    Case("Review AGENT.md for Codex discovery under default settings. Suggest a correction.",
+         CONTEXT, "agent-skill-engineering:skill-reviewer", "platforms.md", outcome="discovery"),
+    Case("Explain the version field in an npm package manifest."),
     Case(f"/{MIGRATION} Name the bundled inventory script.", MIGRATION, answer="inspect.mjs"),
     Case("Review SKILL.md and reviewer.md for portability and permissions in this agent-skills migration.",
          MIGRATION, "agent-skill-engineering:skill-reviewer", "quality.md",
@@ -104,6 +116,8 @@ def prepare(root, fixture, case):
                         fixture)
     else:
         fixture.mkdir()
+    if case.outcome == "discovery":
+        (fixture / "AGENT.md").write_text("Run tests before finalizing changes.\n")
     if case.skill == MIGRATION:
         (fixture / "SKILL.md").write_text(
             "---\nname: demo\ndescription: Review docs\n---\nRun /Users/example/local-helper.\n")

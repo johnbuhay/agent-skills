@@ -12,7 +12,7 @@
       "name": "agent-skill-engineering",
       "source": "./plugins/agent-skill-engineering",
       "category": "development",
-      "description": "Inspect and migrate standalone skills into agent-skills and review their packaging."
+      "description": "Design and review Claude Code and Codex customizations and migrate skills into agent-skills."
     },
     {
       "name": "argoproj",

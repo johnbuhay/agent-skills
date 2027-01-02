@@ -1,6 +1,9 @@
 ---
 name: argo-diagnose
 description: Read-only health check and diagnosis of the Argo installation in a cluster. Use when asked to check Argo health, triage a cluster, or find why an application, workflow, rollout or event pipeline is unhealthy.
+metadata:
+  short_description: Check Argo health and diagnose failures without changing the cluster.
+  category: Platform
 ---
 
 Standalone installs do not include the Argo confirmation hook.

@@ -1,6 +1,9 @@
 ---
 name: argo-cd
 description: "Argo CD (GitOps continuous delivery for Kubernetes) - operate, troubleshoot, author, secure, upgrade and contribute. Use for Application, AppProject and ApplicationSet manifests, generators and progressive syncs; OutOfSync, Unknown, Progressing or Degraded apps; sync options, waves, hooks, ignoreDifferences, Lua health checks; app-of-apps, repo layout, promotion, source hydrator; Helm, Kustomize and config management plugins; multi-cluster and EKS auth; RBAC, SSO and secrets; HA, sharding, performance, metrics, alerts, notifications; disaster recovery, version upgrades; Istio interactions; and working on the argoproj/argo-cd source. Also use when a repo or cluster shows argoproj.io/v1alpha1 Application objects or argocd.argoproj.io annotations, even if Argo CD is not named."
+metadata:
+  short_description: Deploy Kubernetes applications with Argo CD and troubleshoot sync failures.
+  category: Platform
 ---
 
 # Argo CD

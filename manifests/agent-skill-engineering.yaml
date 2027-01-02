@@ -1,9 +1,10 @@
 name: agent-skill-engineering
-version: 0.1.0
+version: 0.2.0
 category: development
-description: Inspect and migrate standalone skills into agent-skills and review their packaging.
-keywords: [skills, migration, review]
+description: Design and review Claude Code and Codex customizations and migrate skills into agent-skills.
+keywords: [skills, agents, hooks, instructions, migration, review]
 skills:
+  - source: agent-context-engineering
   - source: skill-migration
 agents:
   - source: skill-reviewer
