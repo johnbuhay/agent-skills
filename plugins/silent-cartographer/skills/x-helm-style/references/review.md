@@ -48,3 +48,5 @@ speculative generality, long template). Say what you did not check.
 | CRDs expected to upgrade from `crds/` | silent schema drift | separate CRD chart or operator-managed |
 | Tests that only assert "renders" | regressions pass | assert fields, absence and failures |
 | Undocumented values, hand-edited README | users guess; docs drift | `# --` on every key, helm-docs in CI |
+
+_Created using Anthropic Claude._

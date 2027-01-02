@@ -10,11 +10,18 @@ on:
     paths:
       - 'skills/**'
       - 'agents/**'
+      - 'manifests/**'
+      - 'scripts/catalog.mjs'
+      - 'scripts/packages.mjs'
+      - 'scripts/build-discovery-index.mjs'
   pull_request:
     branches: [main]
     paths:
       - 'skills/**'
       - 'agents/**'
+      - 'manifests/**'
+      - 'scripts/catalog.mjs'
+      - 'scripts/packages.mjs'
       - 'scripts/build-discovery-index.mjs'
       - '.github/workflows/agent-skills-discovery.yaml'
   workflow_dispatch:
@@ -27,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci --ignore-scripts
+      - run: make check-plugin-drift
       - run: node scripts/build-discovery-index.mjs https://johnbuhay.github.io/skills
 
   publish:
@@ -44,6 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci --ignore-scripts
+      - run: make check-plugin-drift
       - run: node scripts/build-discovery-index.mjs "https://github.com/${{ github.repository }}/releases/download/${RELEASE_TAG}"
       - run: make publish
         env:

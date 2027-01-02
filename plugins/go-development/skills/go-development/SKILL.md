@@ -6,6 +6,8 @@ metadata:
   category: "Engineering"
 ---
 
+Resolve `${CLAUDE_SKILL_DIR}` to the directory containing this SKILL.md if the client does not expand it.
+
 # Go development
 
 ## Establish scope
@@ -46,7 +48,7 @@ joins each goroutine. Wrap errors with context and handle each once. Keep
 secrets out of arguments, logs, prompts and fixtures.
 
 Inspect and prefer the repository’s local verification targets. Otherwise run
-`bash "${CLAUDE_PLUGIN_ROOT}/skills/go-development/scripts/verify-go.sh"` from
+`bash "${CLAUDE_SKILL_DIR}/scripts/verify-go.sh"` from
 each affected module root. It checks formatting, vet and race-enabled tests.
 Run project lint and vulnerability checks when applicable. Report unavailable
 tools or unsupported race builds. Never treat a skipped check as passing.

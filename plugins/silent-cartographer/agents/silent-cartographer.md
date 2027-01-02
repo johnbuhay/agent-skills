@@ -30,3 +30,5 @@ For review and diagnosis, keep generated output in a temporary directory. Do not
 - Never handle credentials, tokens or registry passwords. Values never contain secrets.
 - Do not install tools. If `kubeconform`, `helm-unittest` or `kind` is missing, say so and skip that step.
 - Do not stage, commit or push unless requested. Report changes, checks and remaining uncertainty.
+
+_Created using Anthropic Claude._

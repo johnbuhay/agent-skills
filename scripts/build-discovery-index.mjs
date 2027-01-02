@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { releaseCatalogs } from './catalog.mjs';
 
 const schema = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 const baseUrl = process.argv[2];
@@ -21,7 +22,8 @@ const outputDirectory = 'dist';
 const siteDirectory = 'site';
 // SKILL.md links are pinned to the commit being built, so they match the release.
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const rawBaseUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'johnbuhay/agent-skills'}/${commit}/skills`;
+const rawRoot = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'johnbuhay/agent-skills'}/${commit}`;
+const rawBaseUrl = `${rawRoot}/skills`;
 const archiveEnvironment = {
   ...process.env,
   GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z',
@@ -181,5 +183,10 @@ writeFileSync(
   join(siteDirectory, 'catalog.json'),
   `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdownUrl: markdownUrls.get(skill.name), shortDescription: shortDescriptions.get(skill.name), category: categories.get(skill.name) })) })}\n`,
 );
+
+// Older commits predate the composition manifests.
+if (execFileSync('git', ['ls-tree', commit, 'manifests/marketplace.yaml']).length) {
+  releaseCatalogs(commit, siteDirectory, rawRoot);
+}
 
 console.log(`Published ${skills.length} skills to ${outputDirectory}`);

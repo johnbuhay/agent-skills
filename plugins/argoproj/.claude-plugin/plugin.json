@@ -2,7 +2,16 @@
   "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/5bedeb98aaf92e7515c3f78d7ed2e8fea31293cc/src/schemas/json/claude-code-plugin-manifest.json",
   "name": "argoproj",
   "description": "Develop and operate the Argo projects: Argo CD, Argo Workflows, Argo Events, Argo Rollouts, argo-helm and argo-ui. Skills, operator and developer agents, read-only triage, manifest lint, and a confirm-before-destroy hook.",
-  "version": "0.1.1",
-  "author": { "name": "John Buhay" },
-  "keywords": ["argo-cd", "argo-workflows", "argo-events", "argo-rollouts", "gitops", "kubernetes"]
+  "version": "0.1.2",
+  "author": {
+    "name": "John Buhay"
+  },
+  "keywords": [
+    "argo-cd",
+    "argo-workflows",
+    "argo-events",
+    "argo-rollouts",
+    "gitops",
+    "kubernetes"
+  ]
 }

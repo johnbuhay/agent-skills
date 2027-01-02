@@ -87,3 +87,5 @@ securityContext:
   installed, catches most of the above.
 - A render test asserts the security context on the default values, so a
   regression fails CI.
+
+_Created using Anthropic Claude._

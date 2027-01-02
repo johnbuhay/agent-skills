@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - '.claude-plugin/**'
+      - 'agents/**'
+      - 'skills/**'
+      - 'manifests/**'
+      - 'package*.json'
       - 'plugins/**'
       - 'scripts/**'
       - 'Makefile'
@@ -38,4 +42,5 @@ jobs:
           node --version
           claude --version
           helm version --short
-          make check-plugins
+          npm ci --ignore-scripts
+          make check-all

@@ -1,0 +1,14 @@
+name: go-development
+version: 0.2.1
+category: development
+description: "Design, build, test, review and profile Go libraries, CLIs, services and Kubernetes controllers."
+keywords: ["go", "golang", "testing", "concurrency", "profiling", "kubernetes"]
+skills:
+  - source: go-development
+agents:
+  - source: go-developer
+    requires: [go-development]
+optional_skills: [software-craftsmanship, google-go-style]
+external_names:
+  software-craftsmanship: software-craftsmanship:software-craftsmanship
+  google-go-style: google-developer:google-go-style
