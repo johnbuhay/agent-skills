@@ -5,7 +5,7 @@ description: How the Argo projects fit together and which to use. Use for design
 
 # Argo as a platform
 
-When available, load the project skill for detail: `argo-cd`, `argo-workflows`, `argo-events`, `argo-rollouts`, `argo-helm`, `argo-ui`.
+When available, load the project skill for detail: `argo-cd`<!-- skill -->, `argo-workflows`<!-- skill -->, `argo-events`<!-- skill -->, `argo-rollouts`<!-- skill -->, `argo-helm`<!-- skill -->, `argo-ui`<!-- skill -->.
 
 ## Who owns what
 

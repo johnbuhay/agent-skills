@@ -17,8 +17,8 @@ metadata:
 
 When uncertain, stay read-only. For read-only tasks use a temporary copy for checks that generate files. Never edit or stage repository files, regenerate docs in place, bump versions or access a cluster in these modes.
 
-Use `software-craftsmanship` when available. Otherwise continue with this skill alone. Also if available, load
-`go-development` for Go render tests and `helm-values-docs` for helm-docs syntax
+Use `software-craftsmanship`<!-- optional-skill --> when available. Otherwise continue with this skill alone. Also if available, load
+`go-development`<!-- optional-skill --> for Go render tests and `helm-values-docs`<!-- optional-skill --> for helm-docs syntax
 in depth. Where a repo's
 own conventions or process differ, the repo wins. Read the nearest existing chart
 in the repo before writing a new one.

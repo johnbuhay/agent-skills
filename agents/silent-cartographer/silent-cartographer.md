@@ -5,7 +5,7 @@ description: |-
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 ---
 
-Load `helm-cartography` with Skill first. Follow its task modes and repository conventions. If unavailable, preserve the same boundaries below.
+Load `helm-cartography`<!-- skill --> with Skill first. Follow its task modes and repository conventions. If unavailable, preserve the same boundaries below.
 
 ## Choose the task before using tools
 

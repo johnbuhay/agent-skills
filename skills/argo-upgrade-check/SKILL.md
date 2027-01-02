@@ -7,5 +7,5 @@ Upgrade check: $ARGUMENTS
 
 1. Find the installed version (controller image tag) and chart version (`helm list -A`, or the GitOps source). Ask if neither is available.
 2. Find the current releases: `gh api "repos/argoproj/<project>/releases?per_page=15" --jq '.[] | [.tag_name, .published_at[:10], .prerelease] | @tsv'`. The skills carry a dated snapshot; do not rely on it for "latest".
-3. Load the matching project skill (`argo-cd`, `argo-workflows`, `argo-rollouts` or `argo-events`) and `argo-helm`; read `references/upgrading.md` where available. Read the upstream upgrade notes for **every** minor crossed, from the target tag, not only the endpoint.
+3. Load the matching project skill (`argo-cd`<!-- skill -->, `argo-workflows`<!-- skill -->, `argo-rollouts`<!-- skill --> or `argo-events`<!-- skill -->) and `argo-helm`<!-- skill -->; read `references/upgrading.md` where available. Read the upstream upgrade notes for **every** minor crossed, from the target tag, not only the endpoint.
 4. Report: breaking changes that apply to this installation (check its manifests and values, do not list generic ones), CRD handling, order of steps, how to verify, and how to roll back including what cannot be rolled back.

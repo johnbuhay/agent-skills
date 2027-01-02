@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { allowedResources, checkResources } from './resources.mjs';
 import { releaseCatalogs } from './catalog.mjs';
 
 const schema = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
@@ -42,7 +43,7 @@ if (!baseUrl) {
 
 const readMetadata = (directory) => {
   const path = `skills/${directory}/SKILL.md`;
-  const source = execFileSync('git', ['show', `HEAD:${path}`], {
+  const source = execFileSync('git', ['show', `${commit}:${path}`], {
     encoding: 'utf8',
   });
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
@@ -88,22 +89,22 @@ const readMetadata = (directory) => {
 const createArchive = (directory) => {
   const tree = execFileSync(
     'git',
-    ['rev-parse', `HEAD:skills/${directory}`],
+    ['rev-parse', `${commit}:skills/${directory}`],
     { encoding: 'utf8' },
   ).trim();
-  const commit = execFileSync('git', ['commit-tree', tree], {
+  const archiveCommit = execFileSync('git', ['commit-tree', tree], {
     encoding: 'utf8',
     env: archiveEnvironment,
     input: 'Agent Skills archive\n',
   }).trim();
-  const tar = execFileSync('git', ['archive', '--format=tar', commit]);
+  const tar = execFileSync('git', ['archive', '--format=tar', archiveCommit]);
   return execFileSync('gzip', ['-n', '-9', '-c'], { input: tar });
 };
 
 const createArtifact = (directory) => {
   const entries = execFileSync(
     'git',
-    ['ls-tree', '-r', `HEAD:skills/${directory}`],
+    ['ls-tree', '-r', `${commit}:skills/${directory}`],
     { encoding: 'utf8' },
   )
     .trim()
@@ -118,7 +119,7 @@ const createArtifact = (directory) => {
     return {
       content: execFileSync('git', [
         'show',
-        `HEAD:skills/${directory}/SKILL.md`,
+        `${commit}:skills/${directory}/SKILL.md`,
       ]),
       extension: 'md',
       type: 'skill-md',
@@ -132,6 +133,17 @@ const createArtifact = (directory) => {
   };
 };
 
+// Validate the committed tree before replacing any release artifacts.
+const resources = JSON.parse(execFileSync('git', ['show', commit + ':manifests/resources.json']));
+const paths = execFileSync('git', ['ls-tree', '-rz', '--name-only', commit + ':skills'], { encoding: 'utf8' });
+const groups = new Map();
+for (const path of paths.split('\0').filter(Boolean)) {
+  const [name, ...parts] = path.split('/');
+  if (!groups.has(name)) groups.set(name, new Set());
+  groups.get(name).add(parts.join('/'));
+}
+for (const [name, files] of groups) checkResources(name, files, allowedResources(name, resources));
+
 rmSync(outputDirectory, { force: true, recursive: true });
 mkdirSync(outputDirectory);
 rmSync(siteDirectory, { force: true, recursive: true });
@@ -143,7 +155,7 @@ const categories = new Map();
 
 const directories = execFileSync(
   'git',
-  ['ls-tree', '-d', '--name-only', 'HEAD:skills'],
+  ['ls-tree', '-d', '--name-only', `${commit}:skills`],
   { encoding: 'utf8' },
 )
   .trim()
@@ -184,9 +196,6 @@ writeFileSync(
   `${JSON.stringify({ skills: skills.map((skill) => ({ ...skill, markdownUrl: markdownUrls.get(skill.name), shortDescription: shortDescriptions.get(skill.name), category: categories.get(skill.name) })) })}\n`,
 );
 
-// Older commits predate the composition manifests.
-if (execFileSync('git', ['ls-tree', commit, 'manifests/marketplace.yaml']).length) {
-  releaseCatalogs(commit, siteDirectory, rawRoot);
-}
+releaseCatalogs(commit, siteDirectory, rawRoot);
 
 console.log(`Published ${skills.length} skills to ${outputDirectory}`);

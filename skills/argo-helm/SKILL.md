@@ -10,9 +10,9 @@ Checked 2026-12-29 against releases argo-cd-10.20.14, argo-rollouts-2.44.2, argo
 ## Scope
 
 Handle Argo chart configuration here. When the agents are installed, use
-`argo-operator` to diagnose unhealthy releases. For upstream chart patches,
-`argo-developer` owns the change and can consult
-`helm-cartography` for template quality if installed.
+`argo-operator`<!-- agent --> to diagnose unhealthy releases. For upstream chart patches,
+`argo-developer`<!-- agent --> owns the change and can consult
+`helm-cartography`<!-- optional-skill --> for template quality if installed.
 Keep reviews and diagnosis read-only. Generic chart authoring belongs to
 the Helm specialist when available.
 

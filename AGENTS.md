@@ -10,7 +10,8 @@
   required skills by their standalone names. Keep reviews read-only.
 - Keep Go implementation in go-development, chart work in helm-cartography
   and Argo configuration and operations in the Argo skills.
-- Configure composition, aliases, agent dependencies and versions in
+- List skill resources in `manifests/resources.json` and agent dependencies
+  in `agents/<name>/dependencies.yaml`. Configure composition, aliases and versions in
   `manifests/*.yaml`. The marketplace owner and schema URLs live in
   `manifests/marketplace.yaml`. See [the packaging guide](PACKAGING.md).
 - Edit plugin-specific README files, icons, hooks and integration tests

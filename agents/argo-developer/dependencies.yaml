@@ -1,0 +1,2 @@
+required: [argo-cd, argo-events, argo-helm, argo-rollouts, argo-ui, argo-workflows, argo-lint]
+optional: [helm-cartography]

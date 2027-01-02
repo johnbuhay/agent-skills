@@ -36,7 +36,7 @@ help:
 .PHONY: help
 
 ## check-plugins: validate the marketplace and exercise packaged plugins
-check-plugins: check-plugin-drift
+check-plugins: check-plugin-drift check-plugin-versions check-manifests check-packaging
 	python3 -B scripts/check-plugins.py
 .PHONY: check-plugins
 
@@ -50,10 +50,20 @@ check-plugin-drift:
 
 ## check-agents: validate standalone agents and required skills
 check-agents:
-	node --test scripts/test-packages.mjs
+	node --test --test-name-pattern='^agents:' scripts/test-packages.mjs
+
+## check-plugin-versions: require increases for changed packages
+check-plugin-versions:
+	node scripts/check-versions.mjs
+
+check-manifests check-packaging check-catalogs:
+	node --test --test-name-pattern='^$(@:check-%=%):' scripts/test-packages.mjs
+
+.PHONY: check-manifests check-packaging check-catalogs check-plugin-versions
 
 ## check-standalone: verify standalone definitions and isolated installs
 check-standalone: check-skills check-agents
+	node --test --test-name-pattern='^skills:' scripts/test-packages.mjs
 
 ## build-catalog: preview all four catalogs from the working tree
 build-catalog:
@@ -68,7 +78,7 @@ install-skill:
 	node scripts/install.mjs skills "$$SKILL"
 
 ## check-all: standalone validators, drift checks and packaged tests
-check-all: check-standalone quick-validate check-plugins build-catalog
+check-all: check-standalone quick-validate check-plugins check-catalogs build-catalog
 
 .PHONY: build-plugins check-plugin-drift check-agents check-standalone build-catalog
 .PHONY: install-agent install-skill check-all

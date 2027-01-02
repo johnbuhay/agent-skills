@@ -24,7 +24,5 @@ skills:
     argument_hint: "<project> [from-version] [to-version]"
 agents:
   - source: argo-developer
-    requires: [argo-cd, argo-events, argo-helm, argo-rollouts, argo-ui, argo-workflows, argo-lint]
   - source: argo-operator
-    requires: [argo-cd, argo-events, argo-helm, argo-platform, argo-rollouts, argo-workflows, argo-diagnose]
 optional_skills: [helm-cartography]

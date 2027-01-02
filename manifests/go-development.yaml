@@ -7,7 +7,6 @@ skills:
   - source: go-development
 agents:
   - source: go-developer
-    requires: [go-development]
 optional_skills: [software-craftsmanship, google-go-style]
 external_names:
   software-craftsmanship: software-craftsmanship:software-craftsmanship

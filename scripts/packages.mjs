@@ -2,6 +2,7 @@
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse } from 'yaml';
+import { allowedResources, checkResources } from './resources.mjs';
 
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const yaml = (path) => parse(readFileSync(path, 'utf8'));
@@ -11,7 +12,7 @@ function requireName(name) {
   return name;
 }
 
-export function files(root) {
+export function files(root, allowed) {
   const result = new Map();
   function visit(path) {
     const stat = lstatSync(path);
@@ -20,7 +21,9 @@ export function files(root) {
         if (name !== '.DS_Store' && name !== '__pycache__') visit(join(path, name));
       }
     } else if (stat.isFile()) {
-      result.set(relative(root, path), {
+      const key = relative(root, path).replaceAll('\\', '/');
+      if (allowed && !allowed.has(key)) throw Error(`Unexpected resource: ${path}`);
+      result.set(key, {
         data: readFileSync(path),
         mode: stat.mode & 0o111 ? 0o755 : 0o644,
       });
@@ -32,14 +35,16 @@ export function files(root) {
   return result;
 }
 
-function definitions(root, kind) {
+function definitions(root, kind, resources) {
   const directory = join(root, kind);
   const entries = new Map();
   for (const name of readdirSync(directory).sort()) {
     if (name.startsWith('.')) continue;
     requireName(name);
     const entry = kind === 'skills' ? 'SKILL.md' : `${name}.md`;
-    const tree = files(join(directory, name));
+    const allowed = kind === 'skills' ? allowedResources(name, resources) : new Set([entry, 'dependencies.yaml']);
+    const tree = files(join(directory, name), allowed);
+    checkResources(name, tree, allowed);
     const text = tree.get(entry)?.data.toString();
     const header = text?.match(/^---\r?\n([\s\S]+?)\r?\n---\r?\n/);
     const meta = header && parse(header[1]);
@@ -47,7 +52,7 @@ function definitions(root, kind) {
       throw Error(`Invalid standalone definition: ${kind}/${name}/${entry}`);
     }
     if (text.includes('${CLAUDE_PLUGIN_ROOT}')) throw Error(`Plugin-only path in ${name}`);
-    if (kind === 'agents' && (tree.size !== 1 || !meta.tools?.trim())) {
+    if (kind === 'agents' && !meta.tools?.trim()) {
       throw Error(`Expected one agent file with explicit tools: ${name}`);
     }
     entries.set(name, { entry, tree, meta, text });
@@ -55,11 +60,58 @@ function definitions(root, kind) {
   return entries;
 }
 
-export function inventory(root = '.') {
-  const manifests = join(root, 'manifests');
-  const skills = definitions(root, 'skills');
+// Only annotated inline references can change during packaging.
+export function references(text, resolve) {
+  let fence;
+  return text.split('\n').map(line => {
+    if (fence) {
+      if (line.trim().startsWith(fence) && !line.trim().replaceAll(fence[0], '')) fence = undefined;
+      return line;
+    }
+    fence = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+    if (fence) return line;
+    return line.replace(/`([a-z0-9-]+)`<!-- (skill|optional-skill|agent) -->/g,
+      (_, key, type) => '`' + resolve(key, type) + '`');
+  }).join('\n');
+}
+
+export function standalone(root = '.') {
+  const resources = JSON.parse(readFileSync(join(root, 'manifests/resources.json'), 'utf8'));
+  const skills = definitions(root, 'skills', resources);
+  for (const name of Object.keys(resources)) {
+    if (!skills.has(name)) throw Error(`Unknown skill in resource list: ${name}`);
+  }
   const agents = definitions(root, 'agents');
   const requires = new Map();
+  for (const [name, agent] of agents) {
+    const contract = parse(agent.tree.get('dependencies.yaml').data.toString());
+    const used = { required: new Set(), optional: new Set() };
+    references(agent.text, (key, type) => {
+      if (type !== 'agent') used[type === 'skill' ? 'required' : 'optional'].add(key);
+      return key;
+    });
+    for (const field of ['required', 'optional']) {
+      const deps = contract?.[field];
+      if (!Array.isArray(deps) || new Set(deps).size !== deps.length ||
+          deps.length !== used[field].size || deps.some(d => !used[field].has(requireName(d)))) {
+        throw Error(`Mismatched ${field} skill references in ${name}`);
+      }
+    }
+    for (const dep of contract.required) {
+      if (!skills.has(dep) || contract.optional.includes(dep)) throw Error(`Invalid dependency: ${name} -> ${dep}`);
+    }
+    if (contract.required.length && !agent.meta.tools.split(/,\s*/).includes('Skill')) {
+      throw Error(`Missing Skill access in ${name}`);
+    }
+    requires.set(name, contract.required);
+    agent.optional = contract.optional;
+  }
+  return { skills, agents, requires };
+}
+
+export function inventory(root = '.') {
+  const manifests = join(root, 'manifests');
+  const { skills, agents, requires } = standalone(root);
   const { plugin_schema, ...marketplace } = yaml(join(manifests, 'marketplace.yaml'));
   const plugins = readdirSync(manifests).sort()
     .filter(f => f.endsWith('.yaml') && f !== 'marketplace.yaml')
@@ -78,46 +130,38 @@ export function inventory(root = '.') {
         aliases.add(name);
       }
       for (const agent of spec.agents) {
-        const { source, requires: deps } = agent;
-        if (!agents.has(source) || !Array.isArray(deps) || deps.some(d => !bundled.has(d))) {
+        const { source } = agent;
+        if ('requires' in agent) throw Error(`Move dependencies to agents/${source}/dependencies.yaml`);
+        if (!agents.has(source) || requires.get(source).some(d => !bundled.has(d))) {
           throw Error(`Unresolved agent or required skill for ${source} in ${file}`);
         }
-        if (requires.has(source) && JSON.stringify(requires.get(source)) !== JSON.stringify(deps)) {
-          throw Error(`Inconsistent dependencies for ${source}`);
-        }
-        const { text, meta } = agents.get(source);
-        if (deps.length && !meta.tools.split(/,\s*/).includes('Skill')) {
-          throw Error(`Missing Skill access in ${source}`);
-        }
-        for (const dep of deps) {
-          if (!text.includes('`' + dep + '`')) throw Error(`Missing skill reference: ${source} -> ${dep}`);
-        }
-        requires.set(source, deps);
+        agent.requires = requires.get(source);
       }
       return spec;
     });
-  for (const name of agents.keys()) {
-    if (!requires.has(name)) requires.set(name, []);
-  }
   return { skills, agents, requires, plugins, marketplace, plugin_schema };
 }
 
-// Rewrite exact inline code identifiers only. Never replace words in prose,
-// shell commands, asset templates or fenced examples.
-function qualify(text, names) {
-  let fence = false;
-  return text.split('\n').map(line => {
-    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-    if (fence) return line;
-    return line.replace(/`([a-z0-9-]+)`/g, (token, key) =>
-      names.has(key) ? '`' + names.get(key) + '`' : token);
-  }).join('\n');
+function qualify(text, names, plugin) {
+  return references(text, (key, type) => {
+    if (type === 'optional-skill' && !plugin.optional_skills?.includes(key)) {
+      throw Error(`Undeclared optional skill ${key} in ${plugin.name}`);
+    }
+    if (type === 'agent') {
+      if (!plugin.agents.some(a => a.source === key)) throw Error(`Unknown agent: ${key}`);
+      return `${plugin.name}:${key}`;
+    }
+    if (type === 'skill' && !plugin.skills.some(s => s.source === key)) {
+      throw Error(`Missing bundled skill: ${key}`);
+    }
+    return names.get(key) ?? key;
+  });
 }
 
 function identifiers(spec, plugins) {
   const names = new Map();
   for (const plugin of [spec, ...plugins.filter(p => p !== spec)]) {
-    for (const { source, name = source } of [...plugin.skills, ...plugin.agents]) {
+    for (const { source, name = source } of plugin.skills) {
       if (plugin !== spec && !spec.optional_skills?.includes(source)) continue;
       if (!names.has(source)) names.set(source, `${plugin.name}:${name}`);
     }
@@ -158,9 +202,7 @@ export function render({ skills, agents, plugins, marketplace, plugin_schema }) 
         if (plugin_scripts && path.startsWith('scripts/')) dest = `${base}/${path}`;
         if (path === 'SKILL.md') {
           const header = `name: ${alias}` + (argument_hint ? `\nargument-hint: ${JSON.stringify(argument_hint)}` : '');
-          const targets = new Map(names);
-          targets.delete(source); // A package name in its own guide can also be a library or chart.
-          data = qualify(data.toString().replace(/^name: .*$/m, header), targets);
+          data = qualify(data.toString().replace(/^name: .*$/m, header), names, plugin);
           if (plugin_scripts) data = data.replaceAll('${CLAUDE_SKILL_DIR}', '${CLAUDE_PLUGIN_ROOT}');
         }
         add(dest, data, file.mode);
@@ -168,7 +210,7 @@ export function render({ skills, agents, plugins, marketplace, plugin_schema }) 
     }
     for (const { source } of plugin.agents) {
       const { entry, text, tree } = agents.get(source);
-      add(`${base}/agents/${entry}`, qualify(text, names), tree.get(entry).mode);
+      add(`${base}/agents/${entry}`, qualify(text, names, plugin), tree.get(entry).mode);
     }
   }
   json('.claude-plugin/marketplace.json', { ...marketplace, plugins: registrations });

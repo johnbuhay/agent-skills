@@ -11,5 +11,5 @@ Diagnose: $ARGUMENTS
 1. Confirm which kube context and namespace to use. If not given, show the current context and say you are using it.
 2. Run the snapshot (read-only):
    `python3 "${CLAUDE_SKILL_DIR}/scripts/argo-triage.py" [--context C] [-n NS] [--only cd|workflows|rollouts|events|pods]`
-3. For each problem that matters, load the project's skill (`argo-cd`, `argo-workflows`, `argo-rollouts`, `argo-events`) and follow its `references/troubleshooting.md` when installed. Otherwise use the upstream troubleshooting guide for the installed version.
+3. For each problem that matters, load the project's skill (`argo-cd`<!-- skill -->, `argo-workflows`<!-- skill -->, `argo-rollouts`<!-- skill -->, `argo-events`<!-- skill -->) and follow its `references/troubleshooting.md` when installed. Otherwise use the upstream troubleshooting guide for the installed version.
 4. Report: what is broken, evidence, most likely cause, confidence, and the next step. Change nothing without approval.

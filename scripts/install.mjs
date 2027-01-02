@@ -1,8 +1,28 @@
-import { chmodSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { inventory } from './packages.mjs';
+import { standalone } from './packages.mjs';
+
+import { parse } from 'yaml';
+
+function checkAgentNames(dir, name, target) {
+  const stat = lstatSync(dir, { throwIfNoEntry: false });
+  if (!stat) return;
+  if (!stat.isDirectory()) throw Error(`Unsafe install directory: ${dir}`);
+  for (const item of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, item.name);
+    if (path === target) continue;
+    if (item.isSymbolicLink()) throw Error(`Unsafe agent symlink: ${path}`);
+    if (item.isDirectory()) checkAgentNames(path, name, target);
+    else if (item.isFile() && /\.md$/i.test(item.name)) {
+      const header = readFileSync(path, 'utf8').match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+      if (!header) continue;
+      const meta = parse(header[1]);
+      if (meta?.name === name) throw Error(`Duplicate agent ${name} in ${path}`);
+    }
+  }
+}
 
 // Preflight the whole dependency set before creating any files.
 export function install(model, kind, name, dest) {
@@ -33,6 +53,10 @@ export function install(model, kind, name, dest) {
       throw Error(`Refusing to overwrite ${target}. Reconcile your local copy first.`);
     }
   }
+  if (kind === 'agents') {
+    const dir = join(dest, 'agents');
+    checkAgentNames(dir, name, join(dir, model.agents.get(name).entry));
+  }
   for (const [target, { data, mode }] of pending) {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, data, { flag: 'wx', mode });
@@ -44,6 +68,6 @@ export function install(model, kind, name, dest) {
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [kind, name] = process.argv.slice(2);
   const dest = resolve(process.env.DEST || join(homedir(), '.claude'));
-  const count = install(inventory(), kind, name, dest);
+  const count = install(standalone(), kind, name, dest);
   console.log(`${name}: installed ${count} files into ${dest}`);
 }

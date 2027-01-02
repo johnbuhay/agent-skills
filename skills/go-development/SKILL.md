@@ -22,8 +22,8 @@ than the versions supported by the project.
 Use this skill for Go code. For upstream Argo changes, let the Argo developer
 own the patch and provide Go guidance. Leave chart authoring to the Helm
 specialist and live incidents to the operator or SRE. Consult
-`google-go-style` for Google style requests or
-`software-craftsmanship` for cross-language design
+`google-go-style`<!-- optional-skill --> for Google style requests or
+`software-craftsmanship`<!-- optional-skill --> for cross-language design
 questions when available. Neither is required.
 
 ## Choose a mode

@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install validation tools
         working-directory: ${{ runner.temp }}
         run: |
@@ -37,6 +38,8 @@ jobs:
           tar -xzf helm-v4.0.4-linux-amd64.tar.gz linux-amd64/helm
           printf '%s\n' "$PWD/tools/bin" "$PWD/tools/node_modules/.bin" "$PWD/linux-amd64" >> "$GITHUB_PATH"
       - name: Validate packages and run local fixtures
+        env:
+          PLUGIN_BASE: ${{ github.event.pull_request.base.sha || 'HEAD' }}
         run: |
           go version
           node --version

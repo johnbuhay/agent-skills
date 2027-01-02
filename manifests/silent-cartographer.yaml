@@ -8,7 +8,6 @@ skills:
     name: x-helm-style
 agents:
   - source: silent-cartographer
-    requires: [helm-cartography]
 optional_skills: [software-craftsmanship, go-development, helm-values-docs, helm-chart-change]
 external_names:
   software-craftsmanship: software-craftsmanship:software-craftsmanship

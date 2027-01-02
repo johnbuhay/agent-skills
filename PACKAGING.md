@@ -25,28 +25,35 @@ Use an empty list when a component type is absent.
 
 | Field | Meaning |
 |---|---|
-| `skills[].source` | Directory in `skills/`. The complete tree is copied. |
+| `skills[].source` | Directory in `skills/`. List every support file in `manifests/resources.json` relative to this directory. |
 | `skills[].name` | Optional installed name. The builder adapts the directory and YAML name. |
 | `skills[].argument_hint` | Claude-only command hint added to plugin frontmatter. |
 | `skills[].plugin_scripts` | Move this skill’s scripts to plugin-level `scripts/` during packaging and adapt the runtime path. |
 | `agents[].source` | Directory and Markdown basename under `agents/`. |
-| `agents[].requires` | Standalone skill names required by this agent. All must be bundled in the same plugin. |
 | `optional_skills` | Additional skills to consult when available. The installer leaves these alone. |
 | `external_names` | Optional standalone name to external plugin identifier mappings. |
 
-The builder qualifies exact backticked component names in entry points.
-It skips fenced examples, the current skill’s own name, and support files.
-Use a full command inside the backticks for shell examples. Inspect the
-generated diff when a CLI, chart or library shares a component name.
+Mark inline references with `` `argo-cd`<!-- skill --> ``,
+`` `helm-cartography`<!-- optional-skill --> `` or
+`` `argo-operator`<!-- agent --> ``. The builder qualifies marked names
+and removes the marker. Ordinary identifiers and fenced examples stay literal.
 
-The installer uses the same required dependency list as the catalog. An
-agent shared across plugins must have the same required skills in each.
-Standalone-only agents default to no dependencies. Keep plugin-only hooks,
+Each agent owns `agents/<name>/dependencies.yaml`. Its `required` and
+`optional` lists must match the marked skill references. Use `[]` for an
+empty list. Each plugin providing the agent must bundle every required skill.
+The installer checks for duplicate agent names across nested Markdown files
+before writing dependencies. It reuses identical files at the intended path.
+
+Keep plugin-only hooks,
 icons, README files and integration tests under their plugin directory.
 The Argo hook is absent from standalone installs.
 
 ## Validation and recovery
 
+- `make check-plugin-versions` compares package files against the merge base
+  with `origin/main`. Set `PLUGIN_BASE` to an available commit for other bases.
+- `make check-agents`, `make check-manifests`, `make check-packaging` and
+  `make check-catalogs` run their respective test groups.
 - `make check-standalone` validates skill metadata and tests agent dependency
   resolution, complete resource copies, permissions and install conflicts.
 - `make check-plugin-drift` compares expected bytes, file paths and executable

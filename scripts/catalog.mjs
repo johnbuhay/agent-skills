@@ -21,7 +21,7 @@ export function catalogs(model, output, raw = '') {
   }
   write('agents', { agents: [...agents].map(([name, { entry, meta }]) => ({
     name, description: meta.description, tools: meta.tools,
-    markdownUrl: `${raw || '..'}/agents/${name}/${entry}`, requires: requires.get(name),
+    markdownUrl: `${raw || '..'}/agents/${name}/${entry}`, requires: requires.get(name), optionalSkills: agents.get(name).optional,
   })) });
   write('plugins', { marketplace: marketplace.name, plugins: plugins.map(
     ({ name, version, category, description, keywords }) => ({

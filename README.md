@@ -59,6 +59,8 @@ confirmation hook is available only with the marketplace plugin.
 ## Development
 
 Edit [root skills](skills/), [root agents](agents/) and [composition manifests](manifests/).
+List support files in [resources.json](manifests/resources.json) and keep each
+agent’s `dependencies.yaml` beside its Markdown file.
 See [Packaging](PACKAGING.md) for ownership, validation and release details.
 
 ```bash

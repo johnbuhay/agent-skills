@@ -9,11 +9,12 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { catalogs } from './catalog.mjs';
 import { install } from './install.mjs';
-import { files, inventory, render } from './packages.mjs';
+import { files, inventory, render, references, standalone } from './packages.mjs';
 
-const model = inventory();
-const { output } = render(model);
-const generated = path => output.get('plugins/' + path).data.toString();
+import { checkVersion } from './check-versions.mjs';
+import { allowedResources } from './resources.mjs';
+
+const model = standalone();
 const read = path => readFileSync(path, 'utf8');
 
 function temporary(t) {
@@ -22,7 +23,7 @@ function temporary(t) {
   return path;
 }
 
-test('every standalone skill installs with all files and executable bits', t => {
+test('skills: every standalone skill installs with all files and executable bits', t => {
   const dest = temporary(t);
   for (const [name, { tree, text }] of model.skills) {
     install(model, 'skills', name, dest);
@@ -35,7 +36,7 @@ test('every standalone skill installs with all files and executable bits', t => 
   }
 });
 
-test('agents install only required skills into independent Claude directories', t => {
+test('agents: agents install only required skills into independent Claude directories', t => {
   for (const [name, agent] of model.agents) {
     const dest = join(temporary(t), '.claude');
     install(model, 'agents', name, dest);
@@ -49,7 +50,7 @@ test('agents install only required skills into independent Claude directories', 
   }
 });
 
-test('conflicts abort installation before writing dependencies', t => {
+test('agents: conflicts abort installation before writing dependencies', t => {
   const dest = temporary(t);
   mkdirSync(join(dest, 'agents'));
   const target = join(dest, 'agents/go-developer.md');
@@ -62,7 +63,10 @@ test('conflicts abort installation before writing dependencies', t => {
   assert.throws(() => install(model, 'skills', 'go-development', dest), /Unsafe/);
 });
 
-test('aliases, tool permissions, command paths and library names survive packaging', () => {
+test('packaging: aliases, tool permissions, command paths and library names survive packaging', () => {
+  const model = inventory();
+  const { output } = render(model);
+  const generated = path => output.get('plugins/' + path).data.toString();
   for (const plugin of model.plugins) {
     for (const { source } of plugin.agents) {
       const { entry, text } = model.agents.get(source);
@@ -84,7 +88,7 @@ test('aliases, tool permissions, command paths and library names survive packagi
   }
 });
 
-test('build is reproducible and drift rejects edits, missing files, extras and mode changes', t => {
+test('packaging: build is reproducible and drift rejects edits, missing files, extras and mode changes', t => {
   const cwd = temporary(t);
   for (const dir of ['manifests', 'agents', 'skills', 'plugins']) cpSync(dir, join(cwd, dir), { recursive: true });
   const builder = resolve('scripts/build-plugins.mjs');
@@ -102,13 +106,19 @@ test('build is reproducible and drift rejects edits, missing files, extras and m
   writeFileSync(extra, 'unexpected');
   assert.throws(() => run('--check'), /unexpected generated files/);
   rmSync(extra);
-  const manifest = join(cwd, 'manifests/go-development.yaml');
-  writeFileSync(manifest, read(manifest).replace('requires: [go-development]', 'requires: [missing]'));
-  assert.throws(() => run('--check'), /Unresolved agent/);
 });
 
-test('catalogs connect canonical skills and agents to installed invocations', t => {
+test('manifests: reject missing bundled dependencies', t => {
+  const cwd = temporary(t);
+  for (const dir of ['manifests', 'agents', 'skills']) cpSync(dir, join(cwd, dir), { recursive: true });
+  const manifest = join(cwd, 'manifests/go-development.yaml');
+  writeFileSync(manifest, read(manifest).replace('skills:\n  - source: go-development', 'skills: []'));
+  assert.throws(() => inventory(cwd), /Unresolved agent/);
+});
+
+test('catalogs: catalogs connect canonical skills and agents to installed invocations', t => {
   const dir = temporary(t);
+  const model = inventory();
   catalogs(model, dir);
   const get = key => JSON.parse(read(join(dir, key + '.json')));
   assert.equal(get('catalog').skills.length, model.skills.size);
@@ -116,4 +126,46 @@ test('catalogs connect canonical skills and agents to installed invocations', t 
   assert.equal(get('agents').agents.length, model.agents.size);
   const argo = get('relationships').plugins.find(p => p.name === 'argoproj');
   assert.ok(argo.skills.some(s => s.source === 'argo-lint' && s.invocation === '/argoproj:lint'));
+});
+
+test('agents: renamed and nested duplicates block writes regardless of permissions', t => {
+  for (const path of ['other.md', 'team/other.md']) {
+    const dest = temporary(t);
+    mkdirSync(join(dest, 'agents/team'), { recursive: true });
+    writeFileSync(join(dest, 'agents', path), '---\nname: go-developer\ntools: Read\n---\nReview only.');
+    assert.throws(() => install(model, 'agents', 'go-developer', dest), /Duplicate agent/);
+    assert.ok(!existsSync(join(dest, 'skills')));
+    assert.ok(!existsSync(join(dest, 'agents/go-developer.md')));
+  }
+});
+
+test('agents: required references cannot silently disappear from dependencies', t => {
+  const cwd = temporary(t);
+  for (const dir of ['manifests', 'agents', 'skills']) cpSync(dir, join(cwd, dir), { recursive: true });
+  const file = join(cwd, 'agents/argo-developer/dependencies.yaml');
+  writeFileSync(file, read(file).replace(', argo-lint', ''));
+  assert.throws(() => standalone(cwd), /Mismatched required/);
+});
+
+test('skills: unknown files and unsafe resource declarations fail closed', t => {
+  const dir = temporary(t);
+  writeFileSync(join(dir, '.env'), 'fixture');
+  assert.throws(() => files(dir, allowedResources('sample', {})), /Unexpected resource/);
+  for (const path of ['assets/private.key', 'scripts/../token', 'references/.env']) {
+    assert.throws(() => allowedResources('sample', { sample: [path] }), /Unsafe/);
+  }
+});
+
+test('packaging: only marked references outside fences are qualified', () => {
+  const marked = '`argo-ui`<!-- skill -->';
+  const literal = '\n`argo-ui`\n~~~md\n' + marked + '\n~~~';
+  assert.equal(references(marked + literal, key => 'demo:' + key), '`demo:argo-ui`' + literal);
+});
+
+test('manifests: changed versions increase numerically', () => {
+  checkVersion('demo', '0.10.0', '0.9.9');
+  checkVersion('demo', '0.1.0');
+  for (const version of ['1.0.0', '0.9.9', '01.0.1']) {
+    assert.throws(() => checkVersion('demo', version, '1.0.0'));
+  }
 });

@@ -4,7 +4,7 @@ description: Use for an independent Go implementation, review, debugging or prof
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 ---
 
-Load `go-development` with Skill. Apply the repository's
+Load `go-development`<!-- skill --> with Skill. Apply the repository's
 instructions and inspect the nearest go.mod, go.work, tests and build targets.
 Use the bundled references that match the assignment.
 
