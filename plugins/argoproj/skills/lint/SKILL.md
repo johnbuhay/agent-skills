@@ -1,8 +1,11 @@
 ---
 name: lint
-description: Check Argo manifests (Application, ApplicationSet, AppProject, Workflow, WorkflowTemplate, CronWorkflow, Rollout, AnalysisTemplate, Sensor, EventSource, EventBus) for risky settings and missed best practices. Use when reviewing or writing Argo YAML.
 argument-hint: "[file-or-directory]"
+description: Check Argo manifests (Application, ApplicationSet, AppProject, Workflow, WorkflowTemplate, CronWorkflow, Rollout, AnalysisTemplate, Sensor, EventSource, EventBus) for risky settings and missed best practices. Use when reviewing or writing Argo YAML.
 ---
+
+Standalone installs do not include the Argo confirmation hook.
+For a standalone client without variable expansion, use the scripts directory beside this SKILL.md.
 
 Lint: $ARGUMENTS (default: the Argo manifests changed in this repository)
 

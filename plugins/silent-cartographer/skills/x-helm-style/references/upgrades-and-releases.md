@@ -91,3 +91,5 @@ Each entry says what changed, what to do, and how to verify.
 - Review `helm diff upgrade` (plugin) or the GitOps diff before every
   production change. State the blast radius and the rollback command
   (`helm rollback <release> <revision>`, or reverting the GitOps commit).
+
+_Created using Anthropic Claude._

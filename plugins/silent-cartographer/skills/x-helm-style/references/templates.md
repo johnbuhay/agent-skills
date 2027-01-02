@@ -119,3 +119,5 @@ annotations:
 Tell the user what to do next: how to reach the service, which values to
 check, and where the README is. Keep it short. Render warnings for deprecated
 values here (`{{- if .Values.oldKey }}WARNING: oldKey is deprecated, use newKey{{ end }}`).
+
+_Created using Anthropic Claude._

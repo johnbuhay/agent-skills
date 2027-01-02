@@ -1,0 +1,13 @@
+name: silent-cartographer
+version: 0.1.2
+category: kubernetes
+description: "Helm chart specialist that authors, changes, reviews, tests and documents Helm charts."
+keywords: ["helm", "helm-charts", "kubernetes", "chart-testing", "helm-docs", "kubeconform"]
+skills:
+  - source: helm-cartography
+    name: x-helm-style
+agents:
+  - source: silent-cartographer
+optional_skills: [software-craftsmanship, go-development, helm-values-docs, helm-chart-change]
+external_names:
+  software-craftsmanship: software-craftsmanship:software-craftsmanship

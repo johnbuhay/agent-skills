@@ -1,0 +1,28 @@
+name: argoproj
+version: 0.1.2
+category: kubernetes
+description: "Develop and operate the Argo projects: Argo CD, Argo Workflows, Argo Events, Argo Rollouts, argo-helm and argo-ui. Skills, operator and developer agents, read-only triage, manifest lint, and a confirm-before-destroy hook."
+keywords: ["argo-cd", "argo-workflows", "argo-events", "argo-rollouts", "gitops", "kubernetes"]
+skills:
+  - source: argo-cd
+  - source: argo-events
+  - source: argo-helm
+  - source: argo-platform
+  - source: argo-rollouts
+  - source: argo-ui
+  - source: argo-workflows
+  - source: argo-diagnose
+    name: diagnose
+    argument_hint: "[kube-context] [namespace] [object]"
+    plugin_scripts: true
+  - source: argo-lint
+    name: lint
+    argument_hint: "[file-or-directory]"
+    plugin_scripts: true
+  - source: argo-upgrade-check
+    name: upgrade-check
+    argument_hint: "<project> [from-version] [to-version]"
+agents:
+  - source: argo-developer
+  - source: argo-operator
+optional_skills: [helm-cartography]

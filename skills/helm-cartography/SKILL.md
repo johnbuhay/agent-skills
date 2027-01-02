@@ -1,7 +1,7 @@
 ---
 name: helm-cartography
 description: |-
-   Author, change, review, test and maintain Helm charts so that the people who inherit them can understand and keep them healthy on their own. Built on software-craftsmanship. Covers Chart.yaml and values design, readable templates, secure Kubernetes defaults, schema validation, a test-first verification ladder (helm lint, helm template, ct, kubeconform, helm-unittest, Go terratest), upgrade safety, versioning, publishing, and the "map" every chart ships (README, MAINTAINING.md, values sections, upgrade notes). Use automatically whenever the work touches a Helm chart, even if the user never says "Helm": Chart.yaml, values*.yaml, values.schema.json, templates/*.yaml or *.tpl, _helpers.tpl, NOTES.txt, Chart.lock, ct.yaml, helm-docs READMEs, `helm` commands, or requests like "add a value", "bump the chart", "why does this render wrong", "scaffold a chart", "review this chart PR", "make this chart easier to maintain".
+  Use for Helm chart authoring, chart PR review, template debugging, values schema design, chart tests and documentation. Examples include "scaffold a chart", "review this Helm chart PR" and "why does this template render incorrectly?" Skip ordinary YAML, release operations and Argo configuration. For upstream Argo chart edits, provide supporting template guidance to the Argo developer.
 metadata:
   short_description: "Build, review and maintain Helm charts that everyone can keep healthy."
   category: "Platform"
@@ -9,14 +9,17 @@ metadata:
 
 # Helm cartography
 
-A chart is a map of a workload. Users read its values to find their way, and
-maintainers read its templates to change it. This skill authors charts that a
-newcomer can maintain without the original author. When clever and obvious
-conflict, choose obvious.
+## Choose the task
 
-Foundation: `software-craftsmanship` (simple design, TDD, SOLID, smells).
-Load it alongside this skill. Use `go-development` for Go render tests and
-`helm-values-docs` (if present) for helm-docs syntax in depth. Where a repo's
+- **Review** is read-only. Use `references/review.md`, run local checks and report findings with severity, location, impact and a suggested fix.
+- **Diagnose** is read-only. Reproduce locally and explain the cause and proposed fix.
+- **Implement** only on a request to change the chart. Follow the implementation workflow below.
+
+When uncertain, stay read-only. For read-only tasks use a temporary copy for checks that generate files. Never edit or stage repository files, regenerate docs in place, bump versions or access a cluster in these modes.
+
+Use `software-craftsmanship`<!-- optional-skill --> when available. Otherwise continue with this skill alone. Also if available, load
+`go-development`<!-- optional-skill --> for Go render tests and `helm-values-docs`<!-- optional-skill --> for helm-docs syntax
+in depth. Where a repo's
 own conventions or process differ, the repo wins. Read the nearest existing chart
 in the repo before writing a new one.
 
@@ -55,7 +58,7 @@ chart change it safely next month?
 
 A copyable, verified starting point lives in `assets/chart-skeleton/`.
 
-## Workflow: Red, Green, Refactor for a chart
+## Implementation workflow
 
 1. **Contract first.** Write the smallest values a user must supply and the
    resources they should get, in the PR description or README.
@@ -80,13 +83,13 @@ helm template rel charts/x -n ns -f charts/x/ci/default-values.yaml     # read t
 helm template ... | kubeconform -strict -summary -ignore-missing-schemas   # if installed
 helm-docs --chart-search-root charts && git diff --exit-code -- charts/x/README.md
 ct lint --charts charts/x                         # version bump, yamllint, maintainers (git checkout)
-helm unittest charts/x   |   go test ./...        # whichever the repo uses
+helm unittest charts/x                            # if the repo uses helm-unittest
+go test ./...                                     # if the repo uses Go tests
 ct install --charts charts/x                      # kind cluster; usually not available
 helm upgrade --install --dry-run=server ...       # admission + immutable fields; needs a cluster
 ```
 
-Tools: `helm` (v4 here), `ct` and `helm-docs` are pinned by mise (in this
-workspace, `mise x helm@<v> -- helm` if no version is set). `kubeconform`,
+Use repository-pinned tools when available. Get explicit approval before cluster or registry writes and server-side dry runs. `kubeconform`,
 `helm-unittest`, `kind`, `kube-linter`, `trivy`, `helm-diff` and `cosign`
 are optional. Check with `command -v`, say when a tool is absent, and never
 install silently. Never claim an install, upgrade or cluster check you did

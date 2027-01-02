@@ -1,0 +1,125 @@
+{
+  "argo-cd": [
+    "references/applicationsets.md",
+    "references/architecture.md",
+    "references/authoring.md",
+    "references/delivery.md",
+    "references/development.md",
+    "references/istio.md",
+    "references/multicluster.md",
+    "references/operations.md",
+    "references/scaling-monitoring.md",
+    "references/security.md",
+    "references/sync-diff-health.md",
+    "references/troubleshooting.md",
+    "references/upgrading.md"
+  ],
+  "argo-diagnose": [
+    "scripts/argo-triage.py"
+  ],
+  "argo-events": [
+    "references/authoring.md",
+    "references/delivery.md",
+    "references/development.md",
+    "references/eventsources.md",
+    "references/networking-aws.md",
+    "references/operations.md",
+    "references/security.md",
+    "references/sensors.md",
+    "references/troubleshooting.md",
+    "references/upgrading.md"
+  ],
+  "argo-helm": [
+    "references/authoring.md",
+    "references/charts.md",
+    "references/development.md",
+    "references/operations.md",
+    "references/security.md",
+    "references/troubleshooting.md",
+    "references/upgrading.md"
+  ],
+  "argo-lint": [
+    "scripts/argo-lint.py"
+  ],
+  "argo-rollouts": [
+    "references/analysis.md",
+    "references/authoring.md",
+    "references/development.md",
+    "references/operations.md",
+    "references/security.md",
+    "references/traffic-routing.md",
+    "references/troubleshooting.md",
+    "references/upgrading.md"
+  ],
+  "argo-ui": [
+    "references/consumers.md",
+    "references/development.md",
+    "references/extensions.md",
+    "references/project-state.md",
+    "references/troubleshooting.md"
+  ],
+  "argo-workflows": [
+    "references/architecture.md",
+    "references/artifacts.md",
+    "references/authoring.md",
+    "references/development.md",
+    "references/istio-eks.md",
+    "references/operations.md",
+    "references/security.md",
+    "references/strategies.md",
+    "references/troubleshooting.md",
+    "references/upgrading.md"
+  ],
+  "github-workflows": [
+    "assets/skeleton/.github/workflows/ci.yaml",
+    "assets/skeleton/Makefile",
+    "assets/skeleton/scripts/lint.sh",
+    "references/inline-scripts.md",
+    "references/security.md",
+    "scripts/check_inline_run.py",
+    "scripts/test_check_inline_run.py"
+  ],
+  "go-development": [
+    "references/compatibility.md",
+    "references/concurrency.md",
+    "references/design.md",
+    "references/ecosystem.md",
+    "references/kubernetes.md",
+    "references/performance.md",
+    "references/review.md",
+    "references/services.md",
+    "references/testing.md",
+    "references/tooling.md",
+    "scripts/verify-go.sh"
+  ],
+  "helm-cartography": [
+    "assets/chart-skeleton/.helmignore",
+    "assets/chart-skeleton/Chart.yaml",
+    "assets/chart-skeleton/MAINTAINING.md",
+    "assets/chart-skeleton/README.md",
+    "assets/chart-skeleton/README.md.gotmpl",
+    "assets/chart-skeleton/UPGRADING.md",
+    "assets/chart-skeleton/ci/default-values.yaml",
+    "assets/chart-skeleton/ci/ingress-values.yaml",
+    "assets/chart-skeleton/templates/NOTES.txt",
+    "assets/chart-skeleton/templates/_helpers.tpl",
+    "assets/chart-skeleton/templates/deployment.yaml",
+    "assets/chart-skeleton/templates/ingress.yaml",
+    "assets/chart-skeleton/templates/poddisruptionbudget.yaml",
+    "assets/chart-skeleton/templates/service.yaml",
+    "assets/chart-skeleton/templates/serviceaccount.yaml",
+    "assets/chart-skeleton/templates/tests/test-connection.yaml",
+    "assets/chart-skeleton/values.schema.json",
+    "assets/chart-skeleton/values.yaml",
+    "references/chart-design.md",
+    "references/maintainer-playbook.md",
+    "references/review.md",
+    "references/security-and-reliability.md",
+    "references/templates.md",
+    "references/testing.md",
+    "references/upgrades-and-releases.md"
+  ],
+  "software-craftsmanship": [
+    "references/smells-and-refactorings.md"
+  ]
+}

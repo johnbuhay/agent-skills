@@ -97,3 +97,5 @@ with `actionlint`.
 Say exactly which steps ran, which were skipped and why (tool absent, no
 cluster), and quote failures. Never say "the chart is fine" from reading
 templates alone.
+
+_Created using Anthropic Claude._

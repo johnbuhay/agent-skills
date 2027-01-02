@@ -18,7 +18,7 @@ metadata:
 When uncertain, stay read-only. For read-only tasks use a temporary copy for checks that generate files. Never edit or stage repository files, regenerate docs in place, bump versions or access a cluster in these modes.
 
 Use `software-craftsmanship:software-craftsmanship` when available. Otherwise continue with this skill alone. Also if available, load
-`go-development` for Go render tests and `helm-values-docs` for helm-docs syntax
+`go-development:go-development` for Go render tests and `helm-values-docs` for helm-docs syntax
 in depth. Where a repo's
 own conventions or process differ, the repo wins. Read the nearest existing chart
 in the repo before writing a new one.
@@ -127,3 +127,5 @@ not run.
 | `references/maintainer-playbook.md` | step-by-step recipes for routine changes, and for adopting an inherited chart |
 | `references/review.md` | reviewing a chart or chart PR: checklist, severity order, anti-patterns |
 | `assets/chart-skeleton/` | scaffolding a new chart, or comparing an existing chart against a known-good layout |
+
+_Created using Anthropic Claude._

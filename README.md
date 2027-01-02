@@ -1,9 +1,8 @@
 # agent-skills
 
-A collection of skills for AI agents. Skills are packaged instructions and scripts that extend agent capabilities.
-
-Skills follow the [Agent Skills](https://agentskills.io/) format.
-Project follows the [Vercel Labs / Agent Skills](https://github.com/vercel-labs/agent-skills) standard.
+Install individual [skills](skills/) and [agents](agents/) or use a complete
+Claude Code plugin. The same definitions drive both distributions. Choose
+one installation per capability to avoid overlapping activation.
 
 ## Claude Code marketplace
 
@@ -20,54 +19,68 @@ Run these commands in Claude Code to install the plugins you need.
 - [go-development](plugins/go-development/README.md) covers Go engineering, testing and profiling.
 - [silent-cartographer](plugins/silent-cartographer/README.md) covers Helm chart design, review and testing.
 
-Run `make check-plugins` locally and see the [behavior scenarios](scripts/plugin-scenarios.md).
+## Standalone skills and agents
 
-## Standalone skills
+Install an individual skill from GitHub.
 
-Install a skill separately with `npx skills add johnbuhay/agent-skills --skill crisp-and-lucid`.
-See [skills](skills/) for available packages. The standalone Helm skill is
-`helm-cartography`. The marketplace plugin exposes `silent-cartographer:x-helm-style`.
+```bash
+npx skills add johnbuhay/agent-skills --skill go-development
+```
 
-## Discovery index
-
-A push to `main` that changes `skills/` or `agents/` runs the **Agent Skills
-Discovery** workflow (it can also be run by hand). It publishes an immutable
-GitHub release with an Agent Skills discovery index and one artifact per skill.
-It then deploys `catalog.json` (the same entries plus a `markdownUrl` for each `SKILL.md`, pinned to the release
-commit, and each skill's
-optional `metadata.short_description` as `shortDescription` and
-`metadata.category` as `category`) to
-<https://johnbuhay.github.io/agent-skills/catalog.json>, which the
-[skills directory](https://johnbuhay.github.io/skills/) reads, so a release
-needs no rebuild of that site. Agents are not yet part of the index or catalog. Build the same artifacts locally (release files
-in `dist/`, the catalog in `site/`) with:
+From a clone, install a Claude Code agent with its required skills, or install
+a single skill with all its resources. These examples use a project-local
+Claude directory. Omit DEST to install into `~/.claude`.
 
 ```bash
 npm ci --ignore-scripts
-node scripts/build-discovery-index.mjs https://example.com/skills
+make install-agent AGENT=go-developer DEST="$PWD/.claude"
+make install-skill SKILL=argo-lint DEST="$PWD/.claude"
 ```
 
-## Check the skills
+The installer reuses identical files and stops on conflicts. The Argo
+confirmation hook is available only with the marketplace plugin.
 
-Every workflow task has a `make` target, so it also runs without GitHub:
+| Standalone agent | Marketplace agent |
+|---|---|
+| `argo-developer` | `argoproj:argo-developer` |
+| `argo-operator` | `argoproj:argo-operator` |
+| `go-developer` | `go-development:go-developer` |
+| `silent-cartographer` | `silent-cartographer:silent-cartographer` |
+
+| Standalone skill | Marketplace invocation |
+|---|---|
+| `/helm-cartography` | `/silent-cartographer:x-helm-style` |
+| `/go-development` | `/go-development:go-development` |
+| `/argo-diagnose` | `/argoproj:diagnose` |
+| `/argo-lint` | `/argoproj:lint` |
+| `/argo-upgrade-check` | `/argoproj:upgrade-check` |
+| `/argo-cd` and other project skills | `/argoproj:argo-cd` and corresponding names |
+
+## Development
+
+Edit [root skills](skills/), [root agents](agents/) and [composition manifests](manifests/).
+List support files in [resources.json](manifests/resources.json) and keep each
+agent’s `dependencies.yaml` beside its Markdown file.
+See [Packaging](PACKAGING.md) for ownership, validation and release details.
 
 ```bash
-make check     # specification check and Anthropic's quick_validate.py
-make build     # discovery index and catalog into dist/ and site/
-make publish   # dry run; PUBLISH=1 releases dist/
+npm ci --ignore-scripts
+make build-plugins
+make check-all
 ```
 
-`scripts/check-skills.py` checks each `SKILL.md` against the
-[Agent Skills specification](https://agentskills.io/specification). The **Check Skills** workflow runs
-the same targets; for now it is started by hand from the Actions tab.
+## Discovery
 
-## Skill Structure
+`make build-catalog` previews working-tree catalogs in `site-preview/`.
+The discovery workflow publishes skill artifacts and an index on GitHub
+Releases and deploys four catalogs to GitHub Pages from the same commit.
 
-Each skill contains:
-
-- `SKILL.md` - Instructions for the agent
-- `scripts/` - Helper scripts for automation (optional)
-- `references/` - Supporting documentation (optional)
+| Catalog | Contents |
+|---|---|
+| [catalog.json](https://johnbuhay.github.io/agent-skills/catalog.json) | Skills and pinned artifact links for the [skills directory](https://johnbuhay.github.io/skills/) |
+| `agents.json` | Agent Markdown links, tools and required skills |
+| `plugins.json` | Versions, categories and install commands |
+| `relationships.json` | Plugin membership, aliases and dependencies |
 
 ## License
 
