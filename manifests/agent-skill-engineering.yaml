@@ -1,0 +1,9 @@
+name: agent-skill-engineering
+version: 0.1.0
+category: development
+description: Inspect and migrate standalone skills into agent-skills and review their packaging.
+keywords: [skills, migration, review]
+skills:
+  - source: skill-migration
+agents:
+  - source: skill-reviewer

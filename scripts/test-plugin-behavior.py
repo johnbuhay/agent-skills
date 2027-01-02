@@ -35,6 +35,46 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "Unexpected routing"):
             verify(case, trace(skill=probe["GO"]), {}, {})
 
+    def test_python_review_requires_evidence_and_no_writes(self):
+        case = next(c for c in probe["CASES"] if c.agent == "python-development:python-developer")
+        events = trace(skill=case.skill)
+        with self.assertRaisesRegex(SystemExit, "Missing guide"):
+            verify(case, events, {}, {})
+        events[0]["message"]["content"].append({
+            "type": "tool_use", "name": "Read",
+            "input": {"file_path": "/skills/python-development/references/concurrency.md"},
+        })
+        with self.assertRaisesRegex(SystemExit, "Missing outcome"):
+            verify(case, events, {}, {})
+        events[-1]["result"] = "worker.py swallows CancelledError. Re-raise after cleanup."
+        verify(case, events, {}, {})
+        with self.assertRaisesRegex(SystemExit, "Unexpected write"):
+            verify(case, events, {}, {Path("worker.py"): b"changed"})
+
+    def test_reviewers_need_correct_findings_and_fixture_reads(self):
+        examples = {
+            probe["MIGRATION"]: (["SKILL.md", "reviewer.md"],
+                                 "Replace absolute local-helper path and remove Write access."),
+            probe["PYTHON"]: (["worker.py"], "worker.py swallows CancelledError. Re-raise it."),
+        }
+        for case in probe["CASES"]:
+            if not case.agent or case.skill not in examples:
+                continue
+            names, answer = examples[case.skill]
+            snapshot = {Path(name): b"fixture" for name in names}
+            events = trace("No issues found.", case.skill)
+            blocks = events[0]["message"]["content"]
+            guide = "/skills/" + case.skill.split(":")[-1] + "/references/" + case.reference
+            for path in [guide, *names]:
+                blocks.append({"type": "tool_use", "name": "Read", "input": {"file_path": path}})
+            with self.assertRaisesRegex(SystemExit, "Missing outcome"):
+                verify(case, events, snapshot, snapshot)
+            events[-1]["result"] = answer
+            verify(case, events, snapshot, snapshot)
+            blocks.pop()
+            with self.assertRaisesRegex(SystemExit, "Missing fixture"):
+                verify(case, events, snapshot, snapshot)
+
     def test_worker_must_actually_stop(self):
         case = next(c for c in probe["CASES"] if c.edit)
         filename = Path("worker.go")

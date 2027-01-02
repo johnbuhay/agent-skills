@@ -121,5 +121,22 @@
   ],
   "software-craftsmanship": [
     "references/smells-and-refactorings.md"
+  ],
+  "python-development": [
+    "references/concurrency.md",
+    "references/design.md",
+    "references/integration-patterns.md",
+    "references/performance.md",
+    "references/review.md",
+    "references/services.md",
+    "references/testing.md",
+    "references/tooling.md",
+    "scripts/check-syntax.py",
+    "scripts/verify-python.py"
+  ],
+  "skill-migration": [
+    "references/imports.md",
+    "references/quality.md",
+    "scripts/inspect.mjs"
   ]
 }

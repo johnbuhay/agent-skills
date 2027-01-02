@@ -78,7 +78,37 @@ install-skill:
 	node scripts/install.mjs skills "$$SKILL"
 
 ## check-all: standalone validators, drift checks and packaged tests
-check-all: check-standalone quick-validate check-plugins check-catalogs build-catalog
+check-all: check-migration check-standalone quick-validate check-plugins check-catalogs build-catalog
 
 .PHONY: build-plugins check-plugin-drift check-agents check-standalone build-catalog
 .PHONY: install-agent install-skill check-all
+
+## inspect-skill: summarize SOURCE without printing its contents
+## import-skill: plan SOURCE with optional PLUGIN and AGENT, always read-only
+## audit-skill: compare SOURCE with its canonical copy
+inspect-skill import-skill audit-skill:
+	@node scripts/skill-import.mjs $(@:%-skill=%)
+
+## migration-doctor: check the local checkout and migration schema
+migration-doctor:
+	@node scripts/skill-import.mjs doctor
+
+## plan-import: preview an import without writes
+plan-import: import-skill
+
+## apply-import: validate and apply an import
+apply-import:
+	@node scripts/skill-import.mjs import --apply
+
+.PHONY: migration-doctor plan-import apply-import
+
+## benchmark-migration: measure a scratch import and repeat
+benchmark-migration:
+	@node scripts/benchmark-migration.mjs
+
+.PHONY: inspect-skill import-skill audit-skill benchmark-migration
+
+## check-migration: isolated import, repeat and conflict tests
+check-migration: migration-doctor
+	node --test scripts/test-migration.mjs
+.PHONY: check-migration

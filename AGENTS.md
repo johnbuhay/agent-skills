@@ -26,7 +26,7 @@ Install the locked Node dependencies with `npm ci --ignore-scripts`. Run
 the same change. Inspect the diff for unexpected namespace or permission
 changes. Update changed package versions before release.
 
-Run `make check-all` with Node.js 22+, Claude Code, Python 3.10+, uv, Helm,
+Run `make check-all` with Node.js 22+, Claude Code, Python 3.11+, uv, Helm,
 Bash and Go 1.22+ with race support. Use temporary fixtures and no production
 credentials. Set WORKSPACE_PLUGINS to an absolute directory for the optional
 integration run. Follow [behavior checks](scripts/plugin-scenarios.md) for

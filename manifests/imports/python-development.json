@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "name": "python-development",
+  "plugin": "python-development",
+  "agent": "python-developer",
+  "hashes": {
+    "SKILL.md": "1a06ecc9cfe8f29b09d9fe2756b0b249e6dd8c1a470d9b32cc41c4c98ca104e3",
+    "references/concurrency.md": "4da13a5f8b9374810607dbc4a024b7f6e7da0e42667865a93b7f62bd37adf5cc",
+    "references/design.md": "970d4488231b556252f75d203d7fca9e44d1e002e34ff40a4dacbfaf560fe00a",
+    "references/performance.md": "d91392a2cb4b36fb5be507b55d081837e58a71e7ae4cb989ee2338cfff4ed861",
+    "references/services.md": "66d100fa61760137b1125674fc4e660267cd81e005ed7903a2fc5c7950e14141",
+    "references/testing.md": "14b13cd34f8a297d4ed191cdfd3b9f17beab95620183973e695c4dbca4a57341",
+    "references/tooling.md": "a335c758c35d49998f0c1daad15f09b06b3a2e78e4493a928d141d95eb28462d",
+    "references/workspace-lessons.md": "0f9b5eac3b96a05bd8892b884511543e04743745b258a6937656c737653952ec"
+  },
+  "imported": {
+    "SKILL.md": "5439b923efefce180bccc7f6182dc55da4219c19cecb1528b100713a8480a870",
+    "references/concurrency.md": "cb4707c014a92341cb07ead6529548130863f47306a89717b097dcfa133d233c",
+    "references/design.md": "970d4488231b556252f75d203d7fca9e44d1e002e34ff40a4dacbfaf560fe00a",
+    "references/integration-patterns.md": "0ca9d4766cf6479bfa1231c6dd700c8a5f4ce8c0f6b0fc827e5ce84467606bfd",
+    "references/performance.md": "1bf3fead76f6b9a15a0ae258ee4d675ab87c8f7f7be8e896aceba6f4ab179549",
+    "references/review.md": "77a5997c6ed1581a10050a8c512a93befca0e0cfcc4bd57d657eae0c81805848",
+    "references/services.md": "8980a166682b019382f6a5dd02447517a4ea35fe87e59e5f8ebd0cc700dd8805",
+    "references/testing.md": "df160d352dde7c43157641a0dbf7939927c606a3aad27afbe11937fc4f02bcaa",
+    "references/tooling.md": "a31afcf2b97329ba7a7f06d3a5a6999446c2162a3b093303f26383c41c24c49a",
+    "scripts/check-syntax.py": "cae594d8650def359e801bedd4b02f1097e4b2098e99e8c7b90bed617e788be5",
+    "scripts/verify-python.py": "13e4c807567fae65479cd4560b6707ca34000c7c5152123dc2665af44f47346d"
+  },
+  "mapping": {
+    "references/workspace-lessons.md": "references/integration-patterns.md"
+  },
+  "adaptations": [
+    "SKILL.md",
+    "references/concurrency.md",
+    "references/performance.md",
+    "references/services.md",
+    "references/testing.md",
+    "references/tooling.md",
+    "references/workspace-lessons.md"
+  ],
+  "exclusions": []
+}

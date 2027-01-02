@@ -1,0 +1,13 @@
+name: python-development
+version: 0.1.0
+category: development
+description: Build, review, test and profile Python scripts, packages and HTTP services.
+keywords: [python, uv, pytest, asyncio, profiling]
+skills:
+  - source: python-development
+agents:
+  - source: python-developer
+optional_skills: [software-craftsmanship, google-python-style]
+external_names:
+  google-python-style: google-developer:google-python-style
+  software-craftsmanship: software-craftsmanship:software-craftsmanship
