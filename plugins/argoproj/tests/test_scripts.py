@@ -54,6 +54,10 @@ class GuardTest(unittest.TestCase):
             "kubectl delete crd applications.argoproj.io",
             "kubectl delete ns argo-events",
             "kubectl delete -f install.yaml",
+            "kubectl delete -fmanifest.yaml",
+            "kubectl delete -koverlays/prod",
+            "helm rollback prod-argocd 1",
+            "kubectl delete ns argo",
             "kubectl -n argocd patch app web --type merge -p '{\"metadata\":{\"finalizers\":null}}'",
             "helm upgrade argo-cd argo/argo-cd -n argocd",
             "helm -n argo uninstall argo-workflows",
@@ -75,6 +79,8 @@ class GuardTest(unittest.TestCase):
             "kubectl argo rollouts get rollout web --watch",
             "kubectl get applications -A",
             "kubectl delete pod nginx",
+            "kubectl delete pod cargo-worker",
+            "helm upgrade cargo ./chart",
             "kubectl delete rollout web --dry-run=server",
             "argocd app delete --help",
             "helm template argo-cd argo/argo-cd",
@@ -109,6 +115,13 @@ class LintTest(unittest.TestCase):
         for rule in ["cd-destination", "appset-templated-project", "wf-removed-field", "wf-injection",
                      "ro-strategy", "ar-unbounded", "ev-sns-signature", "ev-retry-ignored"]:
             self.assertIn(rule, run.stdout)
+
+    def test_malformed_objects_do_not_stop_the_batch(self):
+        run = self.run_lint("malformed.yaml")
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertEqual(run.stdout.count("error invalid-shape"), 6, run.stdout)
+        self.assertIn("Application/after-errors: error cd-destination", run.stdout)
+        self.assertNotIn("Traceback", run.stderr)
 
     def test_good_manifests_are_clean(self):
         run = self.run_lint("good.yaml")

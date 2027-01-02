@@ -7,6 +7,15 @@ description: "Community Helm charts from argoproj/argo-helm (argo-cd, argo-rollo
 
 Checked 2026-12-29 against releases argo-cd-10.20.14, argo-rollouts-2.44.2, argo-workflows-2.0.23, argo-events-2.5.1, argocd-apps-2.0.10, argocd-image-updater-1.5.4 (repo main at 83cd425b). Recheck current versions with `helm search repo argo` or `gh api repos/argoproj/argo-helm/releases`.
 
+## Scope
+
+Handle Argo chart configuration here. For unhealthy installed releases, use
+`argoproj:argo-operator` for independent diagnosis. For upstream chart patches,
+`argoproj:argo-developer` owns the change and can consult
+`silent-cartographer:x-helm-style` for template quality if installed.
+Keep reviews and diagnosis read-only. Generic chart authoring belongs to
+the Helm specialist when available.
+
 ## Mental model
 
 - Community maintained. Only the latest chart and upstream app versions get fixes.

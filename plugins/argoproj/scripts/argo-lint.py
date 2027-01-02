@@ -254,8 +254,43 @@ def lint(doc):
     """Return findings for one parsed document."""
     if not isinstance(doc, dict) or not str(doc.get("apiVersion", "")).startswith("argoproj.io/"):
         return []
-    check = CHECKS.get(doc.get("kind"))
-    return list(dict.fromkeys(check(doc))) if check else []
+    kind = doc.get("kind")
+    if not isinstance(kind, str):
+        return [(ERROR, "invalid-shape", "kind must be a string")]
+    for key in ("metadata", "spec"):
+        if key in doc and not isinstance(doc[key], dict):
+            return [(ERROR, "invalid-shape", f"{key} must be a mapping")]
+    spec = doc.get("spec", {})
+    if kind == "Application":
+        for key in ("source", "destination"):
+            if key in spec and not isinstance(spec[key], dict):
+                return [(ERROR, "invalid-shape", f"spec.{key} must be a mapping")]
+        sources = spec.get("sources", [])
+        if not isinstance(sources, list) or not all(isinstance(s, dict) for s in sources):
+            return [(ERROR, "invalid-shape", "spec.sources must be a list of mappings")]
+    check = CHECKS.get(kind)
+    try:
+        return list(dict.fromkeys(check(doc))) if check else []
+    except (AttributeError, TypeError, KeyError, IndexError):
+        # A malformed nested value must not prevent checking later documents.
+        return [(ERROR, "invalid-shape", "check nested field types against the CRD")]
+
+
+def objects(docs):
+    """Yield each object or a diagnostic for an invalid Kubernetes List."""
+    for number, doc in enumerate(docs, 1):
+        if not isinstance(doc, dict) or doc.get("kind") != "List":
+            yield doc, None
+            continue
+        items = doc.get("items")
+        if not isinstance(items, list):
+            yield None, f"document {number}: items must be a list"
+            continue
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                yield None, f"document {number}: items[{index}] must be a mapping"
+            else:
+                yield item, None
 
 
 def files(paths):
@@ -284,12 +319,15 @@ def main():
             unreadable += 1
             print(f"{path}: cannot lint: {' '.join(str(error).split())[:200]}", file=sys.stderr)
             continue
-        flat = [item for d in docs for item in (d.get("items", []) if isinstance(d, dict) and d.get("kind") == "List" else [d])]
-        for doc in flat:
+        for doc, problem in objects(docs):
+            if problem:
+                counts[ERROR] += 1
+                print(f"{path}: List/?: error invalid-shape: {problem}")
+                continue
             if isinstance(doc, dict) and str(doc.get("apiVersion", "")).startswith("argoproj.io/"):
                 seen += 1
             for level, rule, message in lint(doc):
-                meta = doc.get("metadata") or {}
+                meta = doc["metadata"] if isinstance(doc.get("metadata"), dict) else {}
                 counts[level] += 1
                 print(f"{path}: {doc.get('kind')}/{meta.get('name') or meta.get('generateName', '?')}: {level} {rule}: {message}")
     print(f"{seen} Argo objects, {counts[ERROR]} errors, {counts[WARN]} warnings")

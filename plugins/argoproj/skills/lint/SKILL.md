@@ -7,6 +7,6 @@ argument-hint: "[file-or-directory]"
 Lint: $ARGUMENTS (default: the Argo manifests changed in this repository)
 
 1. Run `uv run --script "${CLAUDE_PLUGIN_ROOT}/scripts/argo-lint.py" <paths>`. Without uv, use `python3` (needs PyYAML).
-2. Helm templates are not YAML: render first (`helm template ... > rendered.yaml`) and lint the output.
+2. Helm templates are not YAML: render first into a temporary directory outside the checkout and lint the output.
 3. Also run the project's own validator where installed (`argo lint` for Workflows).
 4. The linter is heuristic. Judge each finding against the manifest's purpose, then report what to change and why. Edit only if asked.

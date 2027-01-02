@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+spec: invalid
+---
+apiVersion: v1
+kind: List
+items:
+  - invalid
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata: invalid
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    spec:
+      sources: [invalid]
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    spec:
+      source: invalid
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata: {name: after-errors}
+    spec: {}
+---
+apiVersion: v1
+kind: List
+items: invalid

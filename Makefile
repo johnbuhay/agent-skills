@@ -34,3 +34,8 @@ publish:
 help:
 	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/^## /  /'
 .PHONY: help
+
+## check-plugins: validate the marketplace and exercise packaged plugins
+check-plugins:
+	python3 -B scripts/check-plugins.py
+.PHONY: check-plugins

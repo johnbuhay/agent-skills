@@ -1,115 +1,36 @@
-# AGENTS.md
+# Working in agent-skills
 
-This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, etc.) when working with code in this repository.
+This repository distributes Claude Code plugins and standalone agent skills.
+Read the relevant entry point before changing behavior.
 
-> source: https://github.com/vercel-labs/agent-skills/blob/main/AGENTS.md
->
-> license (MIT): https://github.com/vercel-labs/agent-skills/blob/main/README.md#license
+## Marketplace
 
-## Repository Overview
+- `.claude-plugin/marketplace.json` registers each plugin by name and relative source.
+  Match its name and description to `plugins/<name>/.claude-plugin/plugin.json`.
+- Keep each plugin self-contained. Put agents in `agents/`, skills in
+  `skills/<kebab-case-name>/SKILL.md`, optional references beside their skill,
+  and lifecycle hooks in `hooks/hooks.json`. Resolve runtime files from
+  `${CLAUDE_PLUGIN_ROOT}`. Use namespaced skills and make optional dependencies explicit.
+- Argo configuration and operations belong to argoproj. Use silent-cartographer
+  for generic Helm chart work. Keep reviews and diagnosis read-only.
+- Top-level `skills/` and `agents/` ship separately. Preserve their invocation
+  names and check both distributions before sharing or removing definitions.
 
-A collection of skills for AI coding agents working with Vercel projects. Skills are packaged instructions and scripts that extend agent capabilities.
+## Standalone skills
 
-## Creating a New Skill
+Use a matching directory and YAML name, a description with recognizable
+requests and exclusions, and a concise SKILL.md. Link supporting references
+directly. Keep scripts relative to the package and clean up temporary files.
+Preserve upstream attribution and licenses.
 
-### Directory Structure
+## Verification and releases
 
-```
-skills/
-  {skill-name}/           # kebab-case directory name
-    SKILL.md              # Required: skill definition
-    scripts/              # Optional: executable scripts
-      {script-name}.sh    # Bash scripts
-      {script-name}.mjs   # Node scripts
-    references/           # Optional: supporting docs loaded on demand
-    lib/                  # Optional: shared code for scripts
-```
+Run `make check-plugins` for marketplace changes with Claude Code, Python 3.10+,
+uv and Helm on PATH. Use temporary fixtures with no production credentials.
+For a workspace integration check, set WORKSPACE_PLUGINS to the absolute
+directory containing the local plugins. Follow scripts/plugin-scenarios.md for
+model checks. Report skipped checks separately.
 
-### Naming Conventions
-
-- **Skill directory**: `kebab-case` (e.g., `vercel-deploy`, `log-monitor`)
-- **SKILL.md**: Always uppercase, always this exact filename
-- **Scripts**: `kebab-case.sh` or `kebab-case.mjs` (e.g., `deploy.sh`, `collect-signals.mjs`)
-
-### SKILL.md Format
-
-```markdown
----
-name: {skill-name}
-description: {One sentence describing when to use this skill. Include trigger phrases like "Deploy my app", "Check logs", etc.}
-metadata:
-  short_description: "{One short line shown in the skills directory}"
-  category: "{Directory filter, e.g. Engineering, Platform, Writing, Design}"
----
-
-# {Skill Title}
-
-{Brief description of what the skill does.}
-
-## How It Works
-
-{Numbered list explaining the skill's workflow}
-
-## Usage
-
-```bash
-bash /mnt/skills/user/{skill-name}/scripts/{script}.sh [args]
-```
-
-**Arguments:**
-- `arg1` - Description (defaults to X)
-
-**Examples:**
-{Show 2-3 common usage patterns}
-
-## Output
-
-{Show example output users will see}
-
-## Present Results to User
-
-{Template for how Claude should format results when presenting to users}
-
-## Troubleshooting
-
-{Common issues and solutions, especially network/permissions errors}
-```
-
-### Best Practices for Context Efficiency
-
-Skills are loaded on-demand — only the skill name and description are loaded at startup. The full `SKILL.md` loads into context only when the agent decides the skill is relevant. To minimize context usage:
-
-- **Keep SKILL.md under 500 lines** — put detailed reference material in separate files
-- **Write specific descriptions** — helps the agent know exactly when to activate the skill
-- **Use progressive disclosure** — reference supporting files that get read only when needed
-- **Prefer scripts over inline code** — script execution doesn't consume context (only output does)
-- **File references work one level deep** — link directly from SKILL.md to supporting files
-
-### Script Requirements
-
-- Bash scripts: use `#!/bin/bash` and `set -e`
-- Node scripts: use `#!/usr/bin/env node` and `.mjs`
-- Write status messages to stderr
-- Write machine-readable output (JSON) to stdout
-- Include a cleanup trap for temp files when scripts create them
-- Reference scripts by relative path, for example `node scripts/{script}.mjs`
-
-### End-User Installation
-
-Document skills.sh installation for public skills:
-
-```bash
-npx skills add vercel-labs/agent-skills --skill {skill-name}
-```
-
-For manual installs, document the native path when the skill needs one.
-
-**Claude Code:**
-```bash
-cp -r skills/{skill-name} ~/.claude/skills/
-```
-
-**claude.ai:**
-Add the skill to project knowledge or paste SKILL.md contents into the conversation.
-
-If the skill requires network access, instruct users to add required domains at `claude.ai/settings/capabilities`.
+Run `make check` for standalone skill changes. The discovery index builds from
+HEAD. Before releasing a changed plugin, update its manifest version, check the
+catalog entry and validate the packaged files again. Publish only when requested.
