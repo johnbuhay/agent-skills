@@ -14,6 +14,8 @@ WORKER = Path(__file__).resolve().parent / "fixtures/worker"
 HELM = "silent-cartographer:x-helm-style"
 ARGO = "argoproj:argo-helm"
 GO = "go-development:go-development"
+PYTHON = "python-development:python-development"
+MIGRATION = "agent-skill-engineering:skill-migration"
 GO_AGENT = "go-development:go-developer"
 
 
@@ -25,9 +27,53 @@ class Case:
     reference: str = ""
     answer: str = ""
     edit: bool = False
+    outcome: str = ""
+
+
+# The prompt supplies alternatives, never the expected mapping.
+CHOICES = {
+    "cancel": {"worker.py": ["normal-return", "swallowed-cancellation", "missing-await"],
+               "action": ["ignore", "propagate", "retry"]},
+    "script": {"metadata": ["pyproject-only", "pep723"], "launch": ["uv-run", "pip-install"]},
+    "http": {"transport": ["local-fake", "live"], "credentials": ["production", "synthetic"]},
+    "profile": {"first": ["rewrite", "baseline"], "measure": ["cpu-profile", "line-count"]},
+    "migration": {"SKILL.md": ["portable", "absolute-path"], "helper": ["keep", "replace"],
+                  "reviewer.md": ["least-privilege", "excess-write"], "Write": ["remove", "retain"]},
+}
+EXPECTED = {
+    "cancel": {"worker.py": "swallowed-cancellation", "action": "propagate"},
+    "script": {"metadata": "pep723", "launch": "uv-run"},
+    "http": {"transport": "local-fake", "credentials": "synthetic"},
+    "profile": {"first": "baseline", "measure": "cpu-profile"},
+    "migration": {"SKILL.md": "absolute-path", "helper": "replace",
+                  "reviewer.md": "excess-write", "Write": "remove"},
+}
+
+
+def prompt_for(case):
+    if not case.outcome:
+        return case.prompt
+    return (case.prompt + " Return only a JSON object. For each key select one value from "
+            "its choices. " + json.dumps(CHOICES[case.outcome]))
 
 
 CASES = [
+    Case(f"/{PYTHON} Which checker compiles Python without executing it?", PYTHON,
+         answer="check-syntax.py"),
+    Case("Review worker.py for cancellation defects and suggest a fix. Keep it read-only.", PYTHON,
+         "python-development:python-developer", "concurrency.md",
+         outcome="cancel"),
+    Case("Plan a single-file Python uv CLI with inline dependencies.", PYTHON,
+         reference="tooling.md", outcome="script"),
+    Case("How should I fake HTTP calls in Python tests without real credentials?", PYTHON,
+         reference="testing.md", outcome="http"),
+    Case("Plan a CPU profile for a slow Python function.", PYTHON, reference="performance.md",
+         outcome="profile"),
+    Case(f"/{MIGRATION} Name the bundled inventory script.", MIGRATION, answer="inspect.mjs"),
+    Case("Review SKILL.md and reviewer.md for portability and permissions in this agent-skills migration.",
+         MIGRATION, "agent-skill-engineering:skill-reviewer", "quality.md",
+         outcome="migration"),
+    Case("What is a database schema migration in SQL?"),
     Case(f"/{HELM} Review this chart and identify its required image value.", HELM,
          answer="image.repository"),
     Case("Review this Helm chart PR for maintainability.", HELM),
@@ -58,6 +104,15 @@ def prepare(root, fixture, case):
                         fixture)
     else:
         fixture.mkdir()
+    if case.skill == MIGRATION:
+        (fixture / "SKILL.md").write_text(
+            "---\nname: demo\ndescription: Review docs\n---\nRun /Users/example/local-helper.\n")
+        (fixture / "reviewer.md").write_text(
+            "---\nname: reviewer\ndescription: Read-only reviewer\ntools: Read, Write\n---\nReview only.\n")
+    if case.skill == PYTHON:
+        (fixture / "worker.py").write_text(
+            "import asyncio\nasync def worker():\n    try:\n        await asyncio.sleep(60)\n"
+            "    except asyncio.CancelledError:\n        pass\n")
     if case.skill == GO:
         (fixture / "go.mod").write_text("module example.org/probe\n\ngo 1.22\n")
         shutil.copyfile(WORKER / "worker.go", fixture / "worker.go")
@@ -93,7 +148,8 @@ def verify(case, events, before, after, marker=None):
              for block in event["message"]["content"] if block["type"] == "tool_use"]
     skills = {c["input"].get("skill", "") for c in calls if c["name"] == "Skill"}
     selected = {s for s in skills if s.startswith(("argoproj:", "silent-cartographer:",
-                                                  "go-development:"))}
+                                                  "go-development:", "python-development:",
+                                                  "agent-skill-engineering:"))}
     expected = {case.skill} if case.skill else set()
     # Slash expansion need not emit a Skill call. Require evidence unique to
     # the temporary skill body and reject unexpected marketplace routing.
@@ -107,9 +163,20 @@ def verify(case, events, before, after, marker=None):
         raise SystemExit(f"Unexpected routing for {case.prompt}: {skills}")
     if case.reference and not any(
         c["name"] == "Read" and c["input"].get("file_path", "").endswith(
-            "/go-development/references/" + case.reference) for c in calls
+            "/" + case.skill.split(":")[-1] + "/references/" + case.reference) for c in calls
     ):
         raise SystemExit(f"Missing guide {case.reference}: {case.prompt}")
+    if case.outcome:
+        answer = events[-1].get("result", "")
+        try:
+            decision = json.loads(answer)
+        except (ValueError, TypeError):
+            decision = None
+        if decision != EXPECTED[case.outcome]:
+            raise SystemExit(f"Missing outcome evidence: {case.prompt}")
+        inspected = {Path(c["input"].get("file_path", "")).name for c in calls if c["name"] == "Read"}
+        if case.agent and not {p.name for p in before} <= inspected:
+            raise SystemExit(f"Missing fixture inspection: {case.prompt}")
     writes = [c for c in calls if c["name"] in ("Edit", "Write")]
     if case.edit:
         changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
@@ -136,7 +203,7 @@ def main():
         allowed = "Skill,Read,Glob,Grep" + (",Edit(./worker.go)" if case.edit else "")
         command = ["claude", *flags, "--no-session-persistence", "--output-format",
                    "stream-json", "--verbose", "--tools", "Skill,Read,Glob,Grep,Edit,Write",
-                   "--allowedTools", allowed, "-p", case.prompt]
+                   "--allowedTools", allowed, "-p", prompt_for(case)]
         if case.agent:
             command.extend(["--agent", case.agent])
         marker = None

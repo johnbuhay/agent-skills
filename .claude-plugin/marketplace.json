@@ -9,6 +9,12 @@
   },
   "plugins": [
     {
+      "name": "agent-skill-engineering",
+      "source": "./plugins/agent-skill-engineering",
+      "category": "development",
+      "description": "Inspect and migrate standalone skills into agent-skills and review their packaging."
+    },
+    {
       "name": "argoproj",
       "source": "./plugins/argoproj",
       "category": "kubernetes",
@@ -19,6 +25,12 @@
       "source": "./plugins/go-development",
       "category": "development",
       "description": "Design, build, test, review and profile Go libraries, CLIs, services and Kubernetes controllers."
+    },
+    {
+      "name": "python-development",
+      "source": "./plugins/python-development",
+      "category": "development",
+      "description": "Build, review, test and profile Python scripts, packages and HTTP services."
     },
     {
       "name": "silent-cartographer",

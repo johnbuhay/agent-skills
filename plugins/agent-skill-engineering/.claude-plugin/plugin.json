@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/5bedeb98aaf92e7515c3f78d7ed2e8fea31293cc/src/schemas/json/claude-code-plugin-manifest.json",
+  "name": "agent-skill-engineering",
+  "description": "Inspect and migrate standalone skills into agent-skills and review their packaging.",
+  "version": "0.1.0",
+  "author": {
+    "name": "John Buhay"
+  },
+  "keywords": [
+    "skills",
+    "migration",
+    "review"
+  ]
+}

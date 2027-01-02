@@ -4,3 +4,5 @@ site
 node_modules
 site-preview/
 __pycache__/
+
+.migrations/

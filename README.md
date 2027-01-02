@@ -10,11 +10,15 @@ Run these commands in Claude Code to install the plugins you need.
 
 ```text
 /plugin marketplace add johnbuhay/agent-skills
+/plugin install agent-skill-engineering@johnbuhay-marketplace
+/plugin install python-development@johnbuhay-marketplace
 /plugin install argoproj@johnbuhay-marketplace
 /plugin install go-development@johnbuhay-marketplace
 /plugin install silent-cartographer@johnbuhay-marketplace
 ```
 
+- [agent-skill-engineering](plugins/agent-skill-engineering/README.md) helps import and review skills.
+- [python-development](plugins/python-development/README.md) covers Python CLIs, packages, services and profiling.
 - [argoproj](plugins/argoproj/README.md) covers Argo development, operations and chart configuration.
 - [go-development](plugins/go-development/README.md) covers Go engineering, testing and profiling.
 - [silent-cartographer](plugins/silent-cartographer/README.md) covers Helm chart design, review and testing.
@@ -44,17 +48,45 @@ confirmation hook is available only with the marketplace plugin.
 |---|---|
 | `argo-developer` | `argoproj:argo-developer` |
 | `argo-operator` | `argoproj:argo-operator` |
+| `skill-reviewer` | `agent-skill-engineering:skill-reviewer` |
+| `python-developer` | `python-development:python-developer` |
 | `go-developer` | `go-development:go-developer` |
 | `silent-cartographer` | `silent-cartographer:silent-cartographer` |
 
 | Standalone skill | Marketplace invocation |
 |---|---|
+| `/skill-migration` | `/agent-skill-engineering:skill-migration` |
+| `/python-development` | `/python-development:python-development` |
 | `/helm-cartography` | `/silent-cartographer:x-helm-style` |
 | `/go-development` | `/go-development:go-development` |
 | `/argo-diagnose` | `/argoproj:diagnose` |
 | `/argo-lint` | `/argoproj:lint` |
 | `/argo-upgrade-check` | `/argoproj:upgrade-check` |
 | `/argo-cd` and other project skills | `/argoproj:argo-cd` and corresponding names |
+
+## Import a local skill
+
+From a trusted clone, run `npm ci --ignore-scripts` and follow the
+[migration workflow](skills/skill-migration/SKILL.md). Start with an
+unregistered skill. Omit PLUGIN or AGENT to skip that component.
+
+```bash
+export SOURCE=/path/to/example-skill
+make inspect-skill
+make migration-doctor
+make plan-import PLUGIN=example-skill AGENT=example-reviewer
+# After reviewing the source and plan
+make apply-import PLUGIN=example-skill AGENT=example-reviewer
+# Adapt the generated scaffolding and review changes before building
+make audit-skill
+make build-plugins
+make check-all
+make benchmark-migration PLUGIN=example-skill AGENT=example-reviewer
+```
+
+The benchmark runs five imports in temporary directories with a minimal marketplace and reports
+median CLI timings. Token and billing fields stay null without client telemetry.
+See [repeat imports](skills/skill-migration/references/imports.md) before syncing.
 
 ## Development
 

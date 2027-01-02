@@ -83,6 +83,26 @@ def check_install(work, env, catalog, packages):
         print(f"Verified installed files for {name} {version}")
 
 
+def check_migration_and_python(work, env):
+    skill = work / "python-development/skills/python-development"
+    inspector = work / "agent-skill-engineering/skills/skill-migration/scripts/inspect.mjs"
+    report = json.loads(run("node", inspector, skill, cwd=work, env=env))
+    refs = {entry["path"] for entry in report["files"] if entry["path"].startswith("references/")}
+    if not refs or refs != set(re.findall(r"references/[a-z-]+\.md", (skill / "SKILL.md").read_text())):
+        raise SystemExit("Python reference mismatch")
+    source = work / "sample.py"
+    check = ("python3", "-I", "-B", skill / "scripts/check-syntax.py", source)
+    source.write_text("raise RuntimeError('must never execute')\n")
+    run(*check, cwd=work, env=env)
+    source.write_text("def invalid(:\n")
+    error = run(*check, cwd=work, env=env, success=False)
+    if "sample.py:1:" not in error:
+        raise SystemExit("Missing syntax diagnostic")
+    subprocess.run(["python3", "-I", "-B", ROOT / "scripts/test-python-tools.py",
+                    ROOT / "skills/python-development", skill], check=True, cwd=work, env=env)
+    print("Packaged migration inspector and Python syntax fixtures passed")
+
+
 def main():
     for tool in ("claude", "helm", "uv", "go", "bash", "node"):
         if not shutil.which(tool):
@@ -122,6 +142,7 @@ def main():
             live_env = dict(env, ANTHROPIC_API_KEY=os.environ.get("ANTHROPIC_API_KEY", ""))
             subprocess.run(["python3", ROOT / "scripts/plugin-behavior.py", *packages],
                            cwd=work, env=live_env, check=True)
+        check_migration_and_python(work, env)
         check_go(work / "go-development", env)
         check_chart(work / "silent-cartographer", env)
         subprocess.run(["python3", "-B", "tests/test_scripts.py"], cwd=work / "argoproj",

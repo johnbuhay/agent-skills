@@ -10,7 +10,7 @@ Set `WORKSPACE_PLUGINS` to an absolute plugin directory for the integration run.
 
 For model checks, use a disposable test API key in ANTHROPIC_API_KEY and run
 `LIVE_PLUGIN_TESTS=1 make check-plugins`. These calls incur API usage. The test
-uses temporary Go and Helm fixtures. It inspects tool calls and file changes.
+uses temporary Python, Go and Helm fixtures. It inspects tool calls and file changes.
 Only the Go implementation case permits edits to worker.go. The Go agent
 diagnosis runs with only its own plugin. Bash and web tools are excluded. No cluster access is needed. Routing can vary by model.
 
@@ -43,3 +43,18 @@ checks run, file diff and any attempted writes.
 Check that the Helm review works without external skills. With the workspace
 plugins available, inspect the transcript for the optional craftsmanship skill.
 A discovery check alone cannot establish which skill the model chose.
+
+The Python cases check the syntax checker name, uv tooling, HTTP fakes,
+profiling and an agent review of swallowed cancellation. Migration probes
+check the inspector name and the review rubric. Unrelated cases reject
+unexpected Python or migration skill selection. Offline tests exercise the
+packaged inspector, syntax checker and review trace verifier.
+
+Both new reviewer cases require reading the faulty fixtures and reporting
+specific evidence. The migration case includes an absolute helper path and
+Write access for a read-only agent. The Python case expects propagation of
+CancelledError. Offline traces check false answers and missing fixture reads.
+The new implicit probes ask for JSON decisions with alternative findings and
+actions. Compare the complete decision against the fixture outcome. Reject
+contradictory actions and free text even when keywords match. These checks
+measure constrained choices. Review free-form answers separately.
