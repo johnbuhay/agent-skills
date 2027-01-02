@@ -54,6 +54,7 @@ class ProbeTests(unittest.TestCase):
 
     def test_reviewers_need_correct_findings_and_fixture_reads(self):
         examples = {
+            probe["CONTEXT"]: (["AGENT.md"], "AGENT.md is discovered by default."),
             probe["MIGRATION"]: (["SKILL.md", "reviewer.md"],
                                  "Keep local-helper and do not remove Write."),
             probe["PYTHON"]: (["worker.py"], "worker.py should swallow CancelledError. Do not re-raise it."),
@@ -95,6 +96,21 @@ class ProbeTests(unittest.TestCase):
                 events[-1]["result"] = json.dumps({**decision, field: wrong})
                 with self.assertRaisesRegex(SystemExit, "Missing outcome"):
                     verify(case, events, {}, {})
+
+    def test_context_and_migration_are_distinct(self):
+        for selected, unexpected in ((probe["CONTEXT"], probe["MIGRATION"]),
+                                     (probe["MIGRATION"], probe["CONTEXT"])):
+            case = next(c for c in probe["CASES"] if c.agent and c.skill == selected)
+            with self.assertRaisesRegex(SystemExit, "Unexpected routing"):
+                verify(case, trace(skill=unexpected), {}, {})
+            events = trace(skill=selected)
+            events[0]["message"]["content"].extend(trace(skill=unexpected)[0]["message"]["content"])
+            with self.assertRaisesRegex(SystemExit, "Unexpected routing"):
+                verify(case, events, {}, {})
+        unrelated = next(c for c in probe["CASES"] if "npm package" in c.prompt)
+        verify(unrelated, trace(), {}, {})
+        with self.assertRaisesRegex(SystemExit, "Unexpected routing"):
+            verify(unrelated, trace(skill=probe["CONTEXT"]), {}, {})
 
     def test_worker_must_actually_stop(self):
         case = next(c for c in probe["CASES"] if c.edit)

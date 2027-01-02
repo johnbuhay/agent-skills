@@ -138,5 +138,9 @@
     "references/imports.md",
     "references/quality.md",
     "scripts/inspect.mjs"
+  ],
+  "agent-context-engineering": [
+    "references/behavior-checks.md",
+    "references/platforms.md"
   ]
 }

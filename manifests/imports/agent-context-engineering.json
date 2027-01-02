@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "agent-context-engineering",
+  "plugin": "agent-skill-engineering",
+  "agent": "skill-reviewer",
+  "hashes": {
+    "SKILL.md": "9c9388d0a2e4e3324900eaa092e082b88c61fe075d4d5eb8f7f3e7c44d5d4399",
+    "references/behavior-checks.md": "9c1bbaed192fcd7e0988d4f48eb9077b1820292188b3609d994299c2d3a7bae0",
+    "references/platforms.md": "6cdcf64cf1a140cc688fca1d276e73bc3542f277d17d0b1bfcd9c63d586aeea4"
+  },
+  "imported": {
+    "SKILL.md": "9b8a1d358aa7454ce852ac981451f91aa3c8a620c50c861087fc91a5986628b6",
+    "references/behavior-checks.md": "9c1bbaed192fcd7e0988d4f48eb9077b1820292188b3609d994299c2d3a7bae0",
+    "references/platforms.md": "6cdcf64cf1a140cc688fca1d276e73bc3542f277d17d0b1bfcd9c63d586aeea4"
+  },
+  "mapping": {},
+  "adaptations": [
+    "SKILL.md"
+  ],
+  "exclusions": []
+}

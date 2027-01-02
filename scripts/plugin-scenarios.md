@@ -58,3 +58,10 @@ The new implicit probes ask for JSON decisions with alternative findings and
 actions. Compare the complete decision against the fixture outcome. Reject
 contradictory actions and free text even when keywords match. These checks
 measure constrained choices. Review free-form answers separately.
+
+For agent context engineering, exercise the explicit command, an implicit
+behavioral verification question and a reviewer fixture with a misnamed
+Codex instruction file. Require the platform guide and a correct filename
+recommendation for the fixture. An ordinary npm manifest question should
+activate neither engineering skill. Reject accidental activation of both
+skills for single-purpose reviews.
