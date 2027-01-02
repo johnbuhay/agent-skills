@@ -250,12 +250,91 @@ CHECKS = {
 }
 
 
+# Validate only the structures traversed by the rules. Lists describe an
+# element type and "*" matches a named entry such as spec.webhook.orders.
+CONTAINER = {"command": [str], "args": [str]}
+TEMPLATE = {
+    "dag": {"tasks": [dict]}, "retryStrategy": dict,
+    "container": CONTAINER, "script": CONTAINER,
+    "outputs": {"artifacts": [{"s3": {"key": str}}]},
+}
+WORKFLOW = {"templates": [TEMPLATE], "templateDefaults": TEMPLATE}
+ANALYSIS = {"metrics": [dict]}
+SPEC_FIELDS = {
+    "Application": {
+        "source": dict, "destination": dict, "sources": [dict],
+        "syncPolicy": {"automated": dict, "syncOptions": [str]},
+    },
+    "AppProject": {"sourceRepos": [str], "destinations": [dict]},
+    "ApplicationSet": {"goTemplateOptions": [str]},
+    "Workflow": WORKFLOW, "WorkflowTemplate": WORKFLOW, "ClusterWorkflowTemplate": WORKFLOW,
+    "CronWorkflow": {"workflowSpec": WORKFLOW},
+    "Rollout": {
+        "minReadySeconds": int, "progressDeadlineSeconds": int,
+        "strategy": {"blueGreen": dict, "canary": {
+            "steps": [{"setHeaderRoute": {"name": str}, "setMirrorRoute": {"name": str}}],
+            "trafficRouting": {"managedRoutes": [{"name": str}]},
+        }},
+    },
+    "AnalysisTemplate": ANALYSIS, "ClusterAnalysisTemplate": ANALYSIS,
+    "Sensor": {
+        "triggers": [{"template": dict}],
+        "dependencies": [{"filters": {"data": [{"value": [str]}]}}],
+    },
+    "EventSource": {key: {"*": dict} for key in
+                    ("webhook", "sns", "github", "gitlab", "slack", "bitbucketserver")},
+    "EventBus": {"jetstream": dict},
+}
+
+
+def shape_errors(value, schema, path):
+    expected = schema if isinstance(schema, type) else type(schema)
+    if type(value) is not expected:
+        label = {dict: "a mapping", list: "a list", int: "an integer", str: "a string"}
+        yield ERROR, "invalid-shape", f"{path} must be {label[expected]}"
+    elif isinstance(schema, list):
+        for index, item in enumerate(value):
+            yield from shape_errors(item, schema[0], f"{path}[{index}]")
+    elif isinstance(schema, dict):
+        for key, item in value.items():
+            child = schema.get(key, schema.get("*"))
+            if child is not None:
+                yield from shape_errors(item, child, f"{path}.{key}")
+
+
 def lint(doc):
     """Return findings for one parsed document."""
     if not isinstance(doc, dict) or not str(doc.get("apiVersion", "")).startswith("argoproj.io/"):
         return []
-    check = CHECKS.get(doc.get("kind"))
+    kind = doc.get("kind")
+    if not isinstance(kind, str):
+        return [(ERROR, "invalid-shape", "kind must be a string")]
+    for key in ("metadata", "spec"):
+        if key in doc and not isinstance(doc[key], dict):
+            return [(ERROR, "invalid-shape", f"{key} must be a mapping")]
+    spec = doc.get("spec", {})
+    problems = list(shape_errors(spec, SPEC_FIELDS.get(kind, {}), "spec"))
+    if problems:
+        return problems
+    check = CHECKS.get(kind)
     return list(dict.fromkeys(check(doc))) if check else []
+
+
+def objects(docs):
+    """Yield each object or a diagnostic for an invalid Kubernetes List."""
+    for number, doc in enumerate(docs, 1):
+        if not isinstance(doc, dict) or doc.get("kind") != "List":
+            yield doc, None
+            continue
+        items = doc.get("items")
+        if not isinstance(items, list):
+            yield None, f"document {number}: items must be a list"
+            continue
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                yield None, f"document {number}: items[{index}] must be a mapping"
+            else:
+                yield item, None
 
 
 def files(paths):
@@ -284,12 +363,15 @@ def main():
             unreadable += 1
             print(f"{path}: cannot lint: {' '.join(str(error).split())[:200]}", file=sys.stderr)
             continue
-        flat = [item for d in docs for item in (d.get("items", []) if isinstance(d, dict) and d.get("kind") == "List" else [d])]
-        for doc in flat:
+        for doc, problem in objects(docs):
+            if problem:
+                counts[ERROR] += 1
+                print(f"{path}: List/?: error invalid-shape: {problem}")
+                continue
             if isinstance(doc, dict) and str(doc.get("apiVersion", "")).startswith("argoproj.io/"):
                 seen += 1
             for level, rule, message in lint(doc):
-                meta = doc.get("metadata") or {}
+                meta = doc["metadata"] if isinstance(doc.get("metadata"), dict) else {}
                 counts[level] += 1
                 print(f"{path}: {doc.get('kind')}/{meta.get('name') or meta.get('generateName', '?')}: {level} {rule}: {message}")
     print(f"{seen} Argo objects, {counts[ERROR]} errors, {counts[WARN]} warnings")

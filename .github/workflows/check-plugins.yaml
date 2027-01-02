@@ -1,0 +1,41 @@
+name: Check plugins
+
+on:
+  pull_request:
+    paths:
+      - '.claude-plugin/**'
+      - 'plugins/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - '.github/workflows/check-plugins.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install validation tools
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          python3 -m venv tools
+          tools/bin/pip install uv==0.14.0
+          npm install --prefix tools --no-audit --no-fund @anthropic-ai/claude-code@2.1.352
+          curl -fsSLO https://get.helm.sh/helm-v4.0.4-linux-amd64.tar.gz
+          echo '29454bc351f4433e66c00f5d37841627cbbcc02e4c70a6d796529d355237671c  helm-v4.0.4-linux-amd64.tar.gz' | sha256sum -c -
+          tar -xzf helm-v4.0.4-linux-amd64.tar.gz linux-amd64/helm
+          printf '%s\n' "$PWD/tools/bin" "$PWD/tools/node_modules/.bin" "$PWD/linux-amd64" >> "$GITHUB_PATH"
+      - name: Validate packages and run local fixtures
+        run: |
+          go version
+          node --version
+          claude --version
+          helm version --short
+          make check-plugins

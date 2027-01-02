@@ -5,41 +5,28 @@ A collection of skills for AI agents. Skills are packaged instructions and scrip
 Skills follow the [Agent Skills](https://agentskills.io/) format.
 Project follows the [Vercel Labs / Agent Skills](https://github.com/vercel-labs/agent-skills) standard.
 
-## Available Skills
+## Claude Code marketplace
 
-### Crisp and Lucid
+Run these commands in Claude Code to install the plugins you need.
 
-Enforce a brief, clear, intelligent, and approachable communication style.
-
-**Use when:**
-
-- Drafting and rewriting
-- Summarizing messages, documentation, PR descriptions, emails
-- Explanations where the tone should be concise and easy to understand without sounding cold or abrupt
-
-### API and RFC Design
-
-Design consistent REST/RPC APIs and write concise technical RFCs comparing architecture options and trade-offs.
-
-**Use when:**
-
-- Designing new endpoints, schemas, system interfaces, or architecture proposals
-
-## Installation
-
-```bash
-npx skills add <org-or-user>/agent-skills
+```text
+/plugin marketplace add johnbuhay/agent-skills
+/plugin install argoproj@johnbuhay-marketplace
+/plugin install go-development@johnbuhay-marketplace
+/plugin install silent-cartographer@johnbuhay-marketplace
 ```
 
-## Usage
+- [argoproj](plugins/argoproj/README.md) covers Argo development, operations and chart configuration.
+- [go-development](plugins/go-development/README.md) covers Go engineering, testing and profiling.
+- [silent-cartographer](plugins/silent-cartographer/README.md) covers Helm chart design, review and testing.
 
-Skills are automatically available once installed. The agent will use them when relevant tasks are detected.
+Run `make check-plugins` locally and see the [behavior scenarios](scripts/plugin-scenarios.md).
 
-**Examples:**
+## Standalone skills
 
-```
-lorem ipsum ...
-```
+Install a skill separately with `npx skills add johnbuhay/agent-skills --skill crisp-and-lucid`.
+See [skills](skills/) for available packages. The standalone Helm skill is
+`helm-cartography`. The marketplace plugin exposes `silent-cartographer:x-helm-style`.
 
 ## Discovery index
 

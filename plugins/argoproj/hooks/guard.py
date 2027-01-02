@@ -13,7 +13,8 @@ import re
 import shlex
 import sys
 
-ARGO_WORD = re.compile(r"argo|^(applications?|apps?|appsets?|applicationsets?|appprojects?|appprojs?|"
+ARGO_NAME = re.compile(r"(?<![a-z0-9])argo(?:cd|proj|rollouts|workflows|events)?[0-9]*(?![a-z0-9])", re.I)
+ARGO_WORD = re.compile(r"^(applications?|apps?|appsets?|applicationsets?|appprojects?|appprojs?|"
                        r"rollouts?|ro|workflows?|wf|workflowtemplates?|wftmpl|cronworkflows?|cwf|cronwf|cwft|"
                        r"clusterworkflowtemplates?|eventsources?|sensors?|eventbus|analysis(run|template)s?)"
                        r"(\.argoproj\.io)?(/.*)?$", re.I)
@@ -99,15 +100,18 @@ def check(tokens):
     elif program == "kubectl":
         if has(words, "delete") and any(re.search(r"eventbus-.*-(js|stan)", w) for w in words):
             return "deletes EventBus storage or credentials"
-        argo_target = any(ARGO_WORD.search(part) for w in args for part in w.split(","))
+        argo_target = any(ARGO_NAME.search(part) or ARGO_WORD.match(part)
+                          for w in args for part in w.split(","))
         if has(words, "delete") and argo_target:
             return "deletes Argo resources, CRDs or namespaces (deleting a CRD deletes every object of that kind)"
-        if has(words, "delete") and flags & {"-f", "-k", "--filename", "--kustomize"}:
+        manifest = flags & {"--filename", "--kustomize"} or any(
+            arg.startswith(("-f", "-k")) for arg in args)
+        if has(words, "delete") and manifest:
             return "deletes whatever the manifest contains"
         if has(words, "patch|edit|replace") and argo_target:
             return "edits an Argo resource in place (removing a finalizer can orphan live resources)"
     elif program == "helm":
-        if has(words, "uninstall|delete|upgrade|rollback") and any("argo" in w.lower() for w in words):
+        if has(words, "uninstall|delete|upgrade|rollback") and any(ARGO_NAME.search(w) for w in words):
             return "changes an installed Argo Helm release (check the diff and the CRD settings first)"
     return None
 

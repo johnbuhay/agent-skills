@@ -1,0 +1,17 @@
+package worker
+
+import "context"
+
+func Run(ctx context.Context, jobs <-chan func()) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case job, ok := <-jobs:
+			if !ok {
+				return
+			}
+			job()
+		}
+	}
+}
