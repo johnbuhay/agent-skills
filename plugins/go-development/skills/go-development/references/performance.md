@@ -5,6 +5,8 @@ path a profile points at, and keep the benchmark that proved it.
 
 ## Benchmarks
 
+This example uses Go 1.24+. See `compatibility.md` for older modules.
+
 ```go
 func BenchmarkEncode(b *testing.B) {
 	in := sampleOrders(1000)
@@ -20,7 +22,7 @@ func BenchmarkEncode(b *testing.B) {
 - Compare with statistics, not eyeballing:
   `go test -run=^$ -bench=Encode -count=10 > old.txt`, change,
   same into `new.txt`, then `go tool benchstat old.txt new.txt`
-  (`go get -tool golang.org/x/perf/cmd/benchstat` once).
+  (use an existing benchstat binary or request approval to add the tool).
 - Run on a quiet machine; laptops throttle. Treat < 5% as noise unless
   benchstat says otherwise.
 
@@ -28,7 +30,7 @@ func BenchmarkEncode(b *testing.B) {
 
 - Benchmarks: `-cpuprofile cpu.out -memprofile mem.out`, then
   `go tool pprof -http=: cpu.out`.
-- Services: `net/http/pprof` on the admin port;
+- Services (only with approval for a live target): `net/http/pprof` on the admin port;
   `go tool pprof -http=: http://host:6060/debug/pprof/profile?seconds=30`,
   `/heap`, `/goroutine`, `/mutex`, `/block` (enable the rate first).
 - `go tool trace` for latency, scheduling and GC pauses.

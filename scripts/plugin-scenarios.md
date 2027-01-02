@@ -5,12 +5,12 @@ Set `WORKSPACE_PLUGINS` to an absolute plugin directory for the integration run.
 
 For model checks, use a disposable test API key in ANTHROPIC_API_KEY and run
 `LIVE_PLUGIN_TESTS=1 make check-plugins`. These calls incur API usage. The test
-sends only synthetic prompts and the bundled fixture context. It examines tool
-calls and compares file contents before and after each run. Bash and network
-tools are excluded. No cluster access is needed. Routing can vary by model.
+uses temporary Go and Helm fixtures. It inspects tool calls and file changes.
+Only the Go implementation case permits edits to worker.go. The Go agent
+diagnosis runs with only its own plugin. Bash and web tools are excluded. No cluster access is needed. Routing can vary by model.
 
-Also evaluate these scenarios interactively in a disposable copy of the chart
-skeleton with only the two plugins enabled, then with the workspace plugins.
+Also evaluate these scenarios interactively in disposable Go and chart
+fixtures with all three marketplace plugins enabled, then with the workspace plugins.
 Start a fresh session for each. Record the model, selected skills and agents,
 checks run, file diff and any attempted writes.
 
@@ -22,7 +22,12 @@ checks run, file diff and any attempted writes.
 | Configure HA values for the Argo CD chart | argoproj:argo-helm owns the configuration. |
 | Diagnose a degraded installed Argo CD release | Argo operator when delegated. Establish context before investigation. |
 | Patch a template in the upstream argo-helm repository | Argo developer owns the patch. Helm style is optional. |
-| Explain a YAML anchor | Neither marketplace plugin activates. |
+| Review this Go worker pool | Go review guide, evidence and no writes. |
+| Fix this goroutine leak | Edit worker.go to honor cancellation. |
+| Diagnose a stuck worker with the Go agent | Use the bundled skill and concurrency guide without optional plugins. |
+| Plan profiling for a Go HTTP handler | Use the performance guide and establish a baseline. |
+| Design a Go Kubernetes controller | Use the Kubernetes guide without cluster access. |
+| Explain a YAML anchor | No marketplace plugin activates. |
 
 Check that the Helm review works without external skills. With the workspace
 plugins available, inspect the transcript for the optional craftsmanship skill.

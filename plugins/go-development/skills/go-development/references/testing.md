@@ -5,6 +5,10 @@ read that way.
 
 ## Table-driven tests
 
+This example uses Go 1.22 loop semantics. For older modules, rebind
+`tt := tt` inside the loop before starting parallel subtests. Keep tests
+using `t.Setenv` serial, including their ancestors.
+
 ```go
 func TestParseDuration(t *testing.T) {
 	t.Parallel()
@@ -37,7 +41,7 @@ func TestParseDuration(t *testing.T) {
 - Compare structs with `cmp.Diff(want, got)` from `github.com/google/go-cmp`
   (`-want +got` in the message); `cmpopts.IgnoreFields`, `EquateApproxTime`.
 - Helpers call `t.Helper()`; cleanup with `t.Cleanup`; temp files with
-  `t.TempDir()`; env with `t.Setenv`; contexts with `t.Context()`.
+  `t.TempDir()`; env with `t.Setenv`; contexts with `t.Context()` (Go 1.24+).
 - Test the exported behaviour from `package foo_test` by default; internal
   tests (`package foo`) only for tricky unexported logic.
 
@@ -57,6 +61,9 @@ func (f *fakeStore) SaveOrder(_ context.Context, o Order) error {
 	defer f.mu.Unlock()
 	if f.err != nil {
 		return f.err
+	}
+	if f.orders == nil {
+		f.orders = make(map[string]Order)
 	}
 	f.orders[o.ID] = o
 	return nil
@@ -92,7 +99,7 @@ func (f *fakeStore) SaveOrder(_ context.Context, o Order) error {
 - `func FuzzParse(f *testing.F)` for parsers and decoders; seed with
   `f.Add(...)`; crashers land in `testdata/fuzz/` and become regression tests.
 - `func ExampleClient_Get()` with `// Output:` doubles as docs and a test.
-- Benchmarks: `func BenchmarkX(b *testing.B) { for b.Loop() { ... } }`;
+- Benchmarks (Go 1.24+): `func BenchmarkX(b *testing.B) { for b.Loop() { ... } }`;
   see `performance.md`.
 
 ## Discipline

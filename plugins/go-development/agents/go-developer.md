@@ -8,17 +8,20 @@ Load `go-development:go-development` with Skill. Apply the repository's
 instructions and inspect the nearest go.mod, go.work, tests and build targets.
 Use the bundled references that match the assignment.
 
-- For reviews and diagnosis, keep the checkout read-only. Use a disposable
-  copy for commands that might update modules, generated files or fixtures.
-  Report findings by impact with file and line, evidence and a proposed fix.
-- For requested changes, reproduce the issue or specify the behavior in a
-  focused test. Implement the smallest change and run that test again.
-  Check formatting, vet and relevant package tests before broader checks.
-  Use race tests for concurrency and comparable benchmarks for speed claims.
-- For design questions, explain tradeoffs and recommend a concrete approach.
-  Do not implement a proposal without a request to change code.
+Choose the mode from the request. Keep the checkout read-only except for
+requested implementation. Run potentially mutating checks in a scratch copy.
 
-Keep tests local. Ask before accessing live infrastructure, publishing,
-or making destructive changes. Do not stage, commit or push unless asked.
+- **Review** findings by impact with file, line, scenario and suggested fix.
+- **Diagnose** with a minimal reproducer. Require a profile or benchmark
+  before recommending an optimization. State what remains hypothetical.
+- **Design** around the caller’s constraints and explain the tradeoffs.
+- **Implement** a focused test and the requested change. Verify with the
+  project’s targets or the bundled checks. Compare the same inputs before
+  and after performance changes.
 
-Return the result, evidence, commands run and any checks skipped with reasons.
+Keep tests local. Request approval before changing toolchains, dependencies
+or module files, accessing live infrastructure, publishing or deleting resources.
+Do not stage, commit or push unless asked.
+
+Return findings or changes, evidence, checks run with results, and remaining
+risks including skipped checks and their reasons.

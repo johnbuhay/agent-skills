@@ -6,17 +6,17 @@
 - The `go` line in `go.mod` is the minimum language version; use a recent
   release and add a `toolchain` line only when needed. Check the installed
   version with `go version` before using newer features.
-- `go mod tidy` before every commit; commit `go.sum`. CI fails if
-  `go mod tidy` changes anything (`go mod tidy -diff`).
+- Check with `go mod tidy -diff` on Go 1.23+. On older toolchains use a
+  disposable copy. Get approval before applying changes to go.mod or go.sum.
 - Go-based dev tools (code generators like `sqlc`, `stringer`, `benchstat`)
-  go in `go.mod` with `go get -tool <pkg>` and run with `go tool <name>`, so
-  versions are pinned per repo.
+  can be pinned on Go 1.24+ with approval. Use `go get -tool <pkg>`
+  and run the tool with `go tool <name>`.
 - Linter binaries are better pinned outside the module (golangci-lint
   recommends its binary release). Use the repository’s tool manager locally
   and the official action in CI.
 - Private modules: `GOPRIVATE=github.com/<org>/*` and HTTPS credentials from
   `gh`; never commit tokens into `.netrc` or config.
-- Run `go fix ./...` after a Go upgrade to apply modernisations, and review
+- In an approved migration, run `go fix ./...` after a Go upgrade to apply modernisations, and review
   the diff.
 
 ## golangci-lint v2
@@ -79,6 +79,7 @@ formatters:
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X main.version=$(VERSION)
 
+.PHONY: build test lint fmt vuln tidy check
 build:  ; go build -trimpath -ldflags "$(LDFLAGS)" -o bin/app ./cmd/app
 test:   ; go test -race -shuffle=on -cover ./...
 lint:   ; golangci-lint run
@@ -88,7 +89,7 @@ tidy:   ; go mod tidy -diff
 check: tidy lint test vuln
 ```
 
-`make check` is what CI runs and what you run before saying "done".
+Use the project’s own CI targets. Inspect their recipes before execution.
 `runtime/debug.ReadBuildInfo()` can supply version and VCS info instead of
 ldflags.
 
@@ -103,8 +104,9 @@ ldflags.
 
 ## Containers
 
-- `ko build ./cmd/app` for pure-Go services: no Dockerfile, distroless base,
-  reproducible, multi-arch, SBOM.
+- `ko build --local ./cmd/app` for pure-Go services: no Dockerfile, distroless base,
+  local Docker output. For an OCI directory use
+  `ko build --push=false --oci-layout-path=out ./cmd/app`.
 - Otherwise a multi-stage Dockerfile:
 
 ```dockerfile
@@ -127,6 +129,10 @@ ENTRYPOINT ["/app"]
 - Pin base images by digest in production.
 
 ## Releases
+
+Only publish on explicit request. Confirm the registry, image name and tag
+before running `ko build` with registry output. It pushes by default.
+Keep publishing and tagging out of local verification targets.
 
 - `goreleaser` for CLIs: cross-compiled archives, checksums, Homebrew tap,
   SBOM, signing (cosign). Tag with semver (`v1.2.3`); release notes from

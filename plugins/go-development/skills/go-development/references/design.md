@@ -124,4 +124,38 @@ func New(baseURL string, opts ...Option) *Client {
 - Doc comment on every package (`// Package checkout ...`) and exported name.
 - Breaking a public module API means a new major version path (`/v2`).
 
+## Layout
+
+```
+cmd/<app>/main.go        # parse flags/env, wire, call run(); nothing else
+internal/<domain>/       # business logic, no framework or transport imports
+internal/<adapter>/      # postgres, httpapi, awsclient: implement domain needs
+pkg/                     # only for code you genuinely intend others to import
+```
+
+- Package by responsibility (`billing`, `inventory`), never by kind
+  (`models`, `utils`, `helpers`, `common`). Package names are short, lower
+  case, singular, and do not stutter (`user.Service`, not `user.UserService`).
+- Dependencies point inward: adapters import domain, domain imports nothing of
+  theirs. The compiler enforces acyclic packages; keep the graph shallow.
+- `main` is `func main() { if err := run(ctx, os.Args, os.Getenv, os.Stdout); err != nil { ... os.Exit(1) } }`
+  so the whole program is testable.
+
+## Style that reviewers will check
+
+- Names: short in small scopes (`i`, `r`, `ctx`), descriptive at package
+  level. Exported identifiers have doc comments that start with the name.
+  Initialisms keep case (`ID`, `URL`, `HTTPClient`). Errors: `ErrNotFound`
+  sentinels, `*NotFoundError` types, messages lower case without punctuation.
+- Make the zero value useful; use constructors (`NewX`) only when invariants
+  need them. Functional options only when there are many optional settings.
+- Return early; keep the happy path at the left margin. No `else` after
+  `return`.
+- Generics for type-safe containers and algorithms over many types, not to
+  avoid writing two small functions. Iterators (`iter.Seq`) for streaming
+  collections.
+- `defer` for cleanup right after acquiring; check the error of `Close` on
+  writers.
+- Comments explain why. Delete dead code; git remembers.
+
 _Created using Anthropic Claude._

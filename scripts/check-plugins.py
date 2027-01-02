@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -41,8 +42,25 @@ def check_load(paths, cwd, env):
     print("Loaded", ", ".join(p.name for p in paths))
 
 
+def check_go(package, env):
+    skill = package / "skills/go-development"
+    entry = (skill / "SKILL.md").read_text()
+    refs = set(re.findall(r"references/[a-z-]+\.md", entry))
+    bundled = {str(p.relative_to(skill)) for p in (skill / "references").glob("*.md")}
+    if refs != bundled or not refs:
+        raise SystemExit(f"Check Go skill references: {refs ^ bundled}")
+    if "go-development:go-development" not in (package / "agents/go-developer.md").read_text():
+        raise SystemExit("Missing Go skill invocation")
+    for script in (skill / "scripts/verify-go.sh", *sorted((package / "tests").glob("*.sh"))):
+        run("bash", "-n", script, cwd=package, env=env)
+    module_cache = subprocess.check_output(["go", "env", "GOMODCACHE"], text=True).strip()
+    go_env = dict(env, GOMODCACHE=module_cache, GOTOOLCHAIN="local", GOWORK="off")
+    for script in ("test-examples.sh", "test-verification.sh"):
+        subprocess.run(["bash", package / "tests" / script], cwd=package, env=go_env, check=True)
+
+
 def main():
-    for tool in ("claude", "helm", "uv"):
+    for tool in ("claude", "helm", "uv", "go", "bash"):
         if not shutil.which(tool):
             raise SystemExit(f"Missing {tool} on PATH")
     with tempfile.TemporaryDirectory() as tmp:
@@ -73,6 +91,7 @@ def main():
             live_env = dict(env, ANTHROPIC_API_KEY=os.environ.get("ANTHROPIC_API_KEY", ""))
             subprocess.run(["python3", ROOT / "scripts/plugin-behavior.py", *packages],
                            cwd=work, env=live_env, check=True)
+        check_go(work / "go-development", env)
         check_chart(work / "silent-cartographer", env)
         subprocess.run(["python3", "-B", "tests/test_scripts.py"], cwd=work / "argoproj",
                        env=env, check=True)

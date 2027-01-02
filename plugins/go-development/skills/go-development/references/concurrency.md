@@ -33,7 +33,7 @@ if err := g.Wait(); err != nil {
 ```
 
 `golang.org/x/sync/errgroup`. Loop variables are per-iteration (Go 1.22+), so
-no `id := id` copy. For no-error fan-out, `sync.WaitGroup.Go(func(){...})`.
+no `id := id` copy. For no-error fan-out in Go 1.25+, `sync.WaitGroup.Go(func(){...})`.
 
 ## Collecting results
 
@@ -45,6 +45,13 @@ no `id := id` copy. For no-error fan-out, `sync.WaitGroup.Go(func(){...})`.
 ## Pipelines and worker pools
 
 ```go
+if workers <= 0 {
+	return fmt.Errorf("workers must be positive, got %d", workers)
+}
+if err := ctx.Err(); err != nil {
+	return err
+}
+parent := ctx
 jobs := make(chan Job)
 g, ctx := errgroup.WithContext(ctx)
 g.Go(func() error { // producer
@@ -58,17 +65,30 @@ g.Go(func() error { // producer
 	}
 	return nil
 })
-for range workers {
+for range workers { // Go 1.22+
 	g.Go(func() error {
-		for j := range jobs {
-			if err := handle(ctx, j); err != nil {
-				return err
+		for {
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case j, ok := <-jobs:
+				if !ok {
+					return nil
+				}
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+				if err := handle(ctx, j); err != nil {
+					return err
+				}
 			}
 		}
-		return nil
 	})
 }
-return g.Wait()
+if err := g.Wait(); err != nil {
+	return err
+}
+return parent.Err() // Wait cancels the derived context even on success.
 ```
 
 - Every blocking send/receive sits in a `select` with `ctx.Done()`.

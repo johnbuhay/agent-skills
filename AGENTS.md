@@ -12,7 +12,7 @@ Read the relevant entry point before changing behavior.
   and lifecycle hooks in `hooks/hooks.json`. Resolve runtime files from
   `${CLAUDE_PLUGIN_ROOT}`. Use namespaced skills and make optional dependencies explicit.
 - Argo configuration and operations belong to argoproj. Use silent-cartographer
-  for generic Helm chart work. Keep reviews and diagnosis read-only.
+  for generic Helm chart work and go-development for Go code. Keep reviews and diagnosis read-only.
 - Top-level `skills/` and `agents/` ship separately. Preserve their invocation
   names and check both distributions before sharing or removing definitions.
 
@@ -26,7 +26,7 @@ Preserve upstream attribution and licenses.
 ## Verification and releases
 
 Run `make check-plugins` for marketplace changes with Claude Code, Python 3.10+,
-uv and Helm on PATH. Use temporary fixtures with no production credentials.
+uv, Helm, Bash and Go 1.22+ with race support on PATH. Use temporary fixtures with no production credentials.
 For a workspace integration check, set WORKSPACE_PLUGINS to the absolute
 directory containing the local plugins. Follow scripts/plugin-scenarios.md for
 model checks. Report skipped checks separately.

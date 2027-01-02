@@ -1,0 +1,49 @@
+package examples
+
+import (
+	"context"
+	"errors"
+	"sync/atomic"
+	"testing"
+)
+
+func TestSaveOrder(t *testing.T) {
+	var f fakeStore
+	order := Order{ID: "first"}
+	if err := f.SaveOrder(context.Background(), order); err != nil || f.orders["first"] != order {
+		t.Fatalf("SaveOrder: orders=%v err=%v", f.orders, err)
+	}
+}
+
+func TestPool(t *testing.T) {
+	ctx := context.Background()
+	var seen atomic.Int32
+	handle := func(context.Context, Job) error { seen.Add(1); return nil }
+	for _, n := range []int{-1, 0} {
+		if err := pool(ctx, []Job{1}, n, handle); err == nil {
+			t.Errorf("accepted %d workers", n)
+		}
+	}
+	if err := pool(ctx, nil, 2, handle); err != nil || seen.Load() != 0 {
+		t.Fatalf("empty input: %v", err)
+	}
+	if err := pool(ctx, []Job{1, 2, 3}, 2, handle); err != nil || seen.Load() != 3 {
+		t.Fatalf("batch: count=%d err=%v", seen.Load(), err)
+	}
+	want := errors.New("worker failed")
+	err := pool(ctx, []Job{1, 2}, 1, func(context.Context, Job) error { return want })
+	if !errors.Is(err, want) {
+		t.Fatalf("worker error: %v", err)
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := pool(cancelled, []Job{1}, 1, handle); !errors.Is(err, context.Canceled) || seen.Load() != 3 {
+		t.Fatalf("cancelled batch: %v", err)
+	}
+	running, stop := context.WithCancel(ctx)
+	defer stop()
+	err = pool(running, []Job{1, 2}, 1, func(context.Context, Job) error { stop(); return nil })
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("in-flight cancellation: %v", err)
+	}
+}
