@@ -23,7 +23,9 @@ for (let i = 0; i < 5; i++) {
     const repeat = measure('import');
     const audit = measure('audit');
     if (repeat.result.changes.length || audit.result.adapted.length) throw Error('Non-reproducible import');
-    samples.push({ scan, first, repeat, audit });
+    const validation = { ms: first.result.validation_ms };
+    const migration = { ms: first.ms - validation.ms };
+    samples.push({ scan, first, repeat, audit, validation, migration });
   } finally {
     rmSync(cwd, { force: true, recursive: true });
   }
@@ -44,11 +46,32 @@ const telemetry = Object.fromEntries(metrics.map(key => {
   if (n !== null && (!Number.isFinite(n) || n < 0)) throw Error('Invalid ' + key);
   return [key, n];
 }));
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const median = times(0.5);
+const context = {
+  workload: first.result.workload, node: process.version, platform: process.platform, arch: process.arch,
+  schema: 1, plugin: env.PLUGIN ?? '', agent: env.AGENT ?? '',
+  cache_policy: 'fresh CLI per step, shared OS cache, no flush',
+};
+let comparison = null;
+if (process.env.BASELINE_FILE) {
+  const base = JSON.parse(readFileSync(process.env.BASELINE_FILE, 'utf8'));
+  for (const [key, value] of Object.entries(context)) {
+    if (base[key] !== value) throw Error('Incompatible baseline: ' + key);
+  }
+  comparison = { commit: base.commit, dirty: base.dirty, median_change_percent: {} };
+  for (const [key, value] of Object.entries(median)) {
+    const old = base.median_ms[key];
+    comparison.median_change_percent[key] = old > 0 ? Number((100 * (value / old - 1)).toFixed(2)) : null;
+  }
+}
 console.log(JSON.stringify({
-  skill: first.result.name, workload: first.result.workload, runs: samples.length,
-  node: process.version, platform: process.platform, arch: process.arch, model: usage.model ?? null,
+  skill: first.result.name, ...context, runs: samples.length,
+  commit: git('rev-parse', 'HEAD'), dirty: Boolean(git('status', '--porcelain')),
+  phases: { first: 'cold destination', repeat: 'warm destination' }, comparison,
+  model: usage.model ?? null,
   source_files: scan.result.files.length, source_bytes: scan.result.bytes, inspection_bytes: scan.bytes,
   first_writes: first.result.changes.length, repeat_writes: repeat.result.changes.length,
-  peak_rss_kib: Math.max(...samples.flatMap(row => Object.values(row).map(s => s.result.peak_rss_kib))),
-  median_ms: times(0.5), p95_ms: times(0.95), ...telemetry,
+  peak_rss_kib: Math.max(...samples.flatMap(row => Object.values(row).map(s => s.result?.peak_rss_kib ?? 0))),
+  median_ms: median, p95_ms: times(0.95), ...telemetry,
 }, null, 2));

@@ -23,6 +23,8 @@ from pathlib import Path
 
 import yaml
 
+from skill_links import link_problems
+
 FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,9 +78,7 @@ def check(path):
     if lines > 500:
         problems.append(f"{lines} lines; keep SKILL.md under 500")
 
-    for link in re.findall(r"\]\(([^)#:\s]+)(?:#[^)]*)?\)", text):
-        if not (path.parent / link).exists():
-            problems.append(f"missing linked file: {link}")
+    problems.extend(link_problems(path.parent))
     return problems
 
 

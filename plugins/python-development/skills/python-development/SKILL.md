@@ -50,8 +50,9 @@ measure equivalent workloads. For **verification**, inspect the plan first.
 For Python 3.11+ project discovery, run
 `python3 -I -B "${CLAUDE_SKILL_DIR}/scripts/verify-python.py" --plan`
 from the target directory. Compare the interpreter with the project's
-constraints and confirm the detected test framework. Use the project runner
-when discovery is incomplete. Only use `--check` or `--test` for trusted,
+constraints and confirm the detected test framework. When detection is ambiguous,
+review the tests before choosing `--runner pytest` or `--runner unittest`.
+Use pytest for mixed suites. Use the project's own runner for custom layouts. Only use `--check` or `--test` for trusted,
 authorized work in an isolated copy. Configured tools and tests can execute
 project code, access the network or write caches. No dependencies are installed
 by the verifier. Other clients can resolve the scripts relative to SKILL.md.

@@ -47,7 +47,11 @@ test('standalone import preserves adaptations and blocks conflicting batches', t
   put('source/references/example.md', 'upstream');
   assert.ok(sync().changes.includes(key));
   put(key, 'adapted');
+  assert.deepEqual(sync().localModified, ['references/example.md']);
   assert.deepEqual(sync().adapted, ['references/example.md']);
+  put(key, 'another adaptation');
+  assert.deepEqual(run('audit', { PLUGIN: '', AGENT: '' }).localModified, ['references/example.md']);
+  put(key, 'adapted');
   put('source/references/example.md', 'new');
   put('source/references/another.md', 'another');
   assert.throws(sync, error => {
@@ -132,4 +136,25 @@ test('inspector limits depth, diagnostics and supports metadata only', t => {
   assert.equal(run('inspect --metadata-only').files[1].sensitive, undefined);
   mkdirSync(join(root, 'source', 'deep/'.repeat(17)), { recursive: true });
   assert.throws(() => run('inspect'), /Inventory limit/);
+});
+
+test('staged entry and nested links block deletion before any receipt or file changes', t => {
+  for (const nested of [false, true]) {
+    const { root, run, put } = fixture(t);
+    const read = key => readFileSync(join(root, key), 'utf8');
+    const body = nested ? '[Guide](references/guide.md)' : '[Example](references/example.md#usage)';
+    put('source/SKILL.md', read('source/SKILL.md') + body);
+    if (nested) put('source/references/guide.md', '[Example](example.md)');
+    run();
+    const receipt = 'manifests/imports/sample.json';
+    const before = read(receipt);
+    rmSync(join(root, 'source/references/example.md'));
+    assert.throws(() => run('import --accept-deletes --apply'), /missing linked file/);
+    assert.equal(read(receipt), before);
+    assert.equal(read('skills/sample/references/example.md'), 'private token sentinel');
+    if (nested) put('source/references/guide.md', 'Updated');
+    else put('source/SKILL.md', read('source/SKILL.md').replace(body, 'Updated'));
+    run('import --accept-deletes --apply');
+    assert.deepEqual(run('audit').removed, []);
+  }
 });

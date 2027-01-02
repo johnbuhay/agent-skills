@@ -54,4 +54,7 @@ Both new reviewer cases require reading the faulty fixtures and reporting
 specific evidence. The migration case includes an absolute helper path and
 Write access for a read-only agent. The Python case expects propagation of
 CancelledError. Offline traces check false answers and missing fixture reads.
-Evidence patterns are regression checks. Review transcripts for correctness.
+The new implicit probes ask for JSON decisions with alternative findings and
+actions. Compare the complete decision against the fixture outcome. Reject
+contradictory actions and free text even when keywords match. These checks
+measure constrained choices. Review free-form answers separately.

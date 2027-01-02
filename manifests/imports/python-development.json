@@ -14,7 +14,7 @@
     "references/workspace-lessons.md": "0f9b5eac3b96a05bd8892b884511543e04743745b258a6937656c737653952ec"
   },
   "imported": {
-    "SKILL.md": "5439b923efefce180bccc7f6182dc55da4219c19cecb1528b100713a8480a870",
+    "SKILL.md": "2199457ddfc1ef399c47f9d410c4d65c469adacbed0403e27cdd89d7851abc2a",
     "references/concurrency.md": "cb4707c014a92341cb07ead6529548130863f47306a89717b097dcfa133d233c",
     "references/design.md": "970d4488231b556252f75d203d7fca9e44d1e002e34ff40a4dacbfaf560fe00a",
     "references/integration-patterns.md": "0ca9d4766cf6479bfa1231c6dd700c8a5f4ce8c0f6b0fc827e5ce84467606bfd",
@@ -24,7 +24,7 @@
     "references/testing.md": "df160d352dde7c43157641a0dbf7939927c606a3aad27afbe11937fc4f02bcaa",
     "references/tooling.md": "a31afcf2b97329ba7a7f06d3a5a6999446c2162a3b093303f26383c41c24c49a",
     "scripts/check-syntax.py": "cae594d8650def359e801bedd4b02f1097e4b2098e99e8c7b90bed617e788be5",
-    "scripts/verify-python.py": "13e4c807567fae65479cd4560b6707ca34000c7c5152123dc2665af44f47346d"
+    "scripts/verify-python.py": "a4bcd3613b8e70f326ca4e4af020c016003ed8f7b7720f53190dd5c9bb596aa8"
   },
   "mapping": {
     "references/workspace-lessons.md": "references/integration-patterns.md"

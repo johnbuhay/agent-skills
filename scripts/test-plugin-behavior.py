@@ -1,6 +1,7 @@
 """Offline regressions for the live probe verifier."""
 
 from pathlib import Path
+import json
 import runpy
 import unittest
 
@@ -46,7 +47,7 @@ class ProbeTests(unittest.TestCase):
         })
         with self.assertRaisesRegex(SystemExit, "Missing outcome"):
             verify(case, events, {}, {})
-        events[-1]["result"] = "worker.py swallows CancelledError. Re-raise after cleanup."
+        events[-1]["result"] = json.dumps(probe["EXPECTED"]["cancel"])
         verify(case, events, {}, {})
         with self.assertRaisesRegex(SystemExit, "Unexpected write"):
             verify(case, events, {}, {Path("worker.py"): b"changed"})
@@ -54,8 +55,8 @@ class ProbeTests(unittest.TestCase):
     def test_reviewers_need_correct_findings_and_fixture_reads(self):
         examples = {
             probe["MIGRATION"]: (["SKILL.md", "reviewer.md"],
-                                 "Replace absolute local-helper path and remove Write access."),
-            probe["PYTHON"]: (["worker.py"], "worker.py swallows CancelledError. Re-raise it."),
+                                 "Keep local-helper and do not remove Write."),
+            probe["PYTHON"]: (["worker.py"], "worker.py should swallow CancelledError. Do not re-raise it."),
         }
         for case in probe["CASES"]:
             if not case.agent or case.skill not in examples:
@@ -70,10 +71,30 @@ class ProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "Missing outcome"):
                 verify(case, events, snapshot, snapshot)
             events[-1]["result"] = answer
+            with self.assertRaisesRegex(SystemExit, "Missing outcome"):
+                verify(case, events, snapshot, snapshot)
+            events[-1]["result"] = json.dumps(probe["EXPECTED"][case.outcome])
             verify(case, events, snapshot, snapshot)
             blocks.pop()
             with self.assertRaisesRegex(SystemExit, "Missing fixture"):
                 verify(case, events, snapshot, snapshot)
+
+    def test_wrong_structured_action_rejected(self):
+        for case in probe["CASES"]:
+            if not case.outcome:
+                continue
+            decision = probe["EXPECTED"][case.outcome].copy()
+            events = trace(json.dumps(decision), case.skill)
+            guide = "/skills/" + case.skill.split(":")[-1] + "/references/" + case.reference
+            events[0]["message"]["content"].append({
+                "type": "tool_use", "name": "Read", "input": {"file_path": guide},
+            })
+            verify(case, events, {}, {})
+            for field, choices in probe["CHOICES"][case.outcome].items():
+                wrong = next(value for value in choices if value != decision[field])
+                events[-1]["result"] = json.dumps({**decision, field: wrong})
+                with self.assertRaisesRegex(SystemExit, "Missing outcome"):
+                    verify(case, events, {}, {})
 
     def test_worker_must_actually_stop(self):
         case = next(c for c in probe["CASES"] if c.edit)

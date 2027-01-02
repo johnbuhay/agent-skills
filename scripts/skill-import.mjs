@@ -50,7 +50,7 @@ if (command === 'doctor') {
     : planImport(SOURCE, { plugin: PLUGIN, agent: AGENT, audit: command === 'audit',
       acceptDeletes: command === 'import' && values['accept-deletes'] });
   if (report.conflicts?.length) process.exitCode = 1;
-  else if (commit) apply(writes);
+  else if (commit) report.validation_ms = apply(writes);
   console.log(JSON.stringify({ command, applied: commit && !process.exitCode, ...report,
     elapsed_ms: performance.now() - start, peak_rss_kib: process.resourceUsage().maxRSS }));
 }

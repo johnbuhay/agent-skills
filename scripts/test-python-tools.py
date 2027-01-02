@@ -72,8 +72,25 @@ def exercise(skill, work):
     shutil.copyfile(ROOT / "fixtures/python/test_worker.py", target)
     result = run(verify, "--test")
     assert "Ran 2 tests" in result.stderr
+    target.write_text("def test_wrong():\n    assert False\n")
+    run(verify, "--test", status=2)
+    run(verify, "--test", "--runner", "unittest", status=1)
+    target.write_text(target.read_text() + "import unittest\nclass Smoke(unittest.TestCase):\n"
+                      "    def test_ok(self): pass\n")
+    run(verify, "--test", status=2)
+    for name, config in (
+        ("requirements-dev.txt", "pytest>=8"),
+        ("setup.cfg", "[tool:pytest]"),
+        ("pyproject.toml", '[project.optional-dependencies]\ntest = ["pytest>=8"]'),
+        ("pyproject.toml", '[dependency-groups]\nci = ["pytest"]'),
+    ):
+        path = work / name
+        path.write_text(config)
+        assert json.loads(run(verify).stdout)["runner"] == "pytest"
+        path.unlink()
+    assert json.loads(run(verify, "--runner", "pytest").stdout)["runner"] == "pytest"
     target.write_text("raise RuntimeError('failed fixture')\n")
-    run(verify, "--test", status=1)
+    run(verify, "--test", "--runner", "unittest", status=1)
 
 
 if __name__ == "__main__":

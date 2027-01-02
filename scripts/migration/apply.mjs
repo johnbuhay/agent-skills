@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   chmodSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync,
   rmSync, rmdirSync, unlinkSync, writeFileSync,
@@ -22,7 +24,8 @@ export function checkPath(path) {
 }
 
 export function apply(writes, beforeWrite = () => {}) {
-  if (!writes.length) return;
+  if (!writes.length) return 0;
+  let validationMs;
   if (stat('.migrations') && !stat('.migrations').isDirectory()) throw Error('Invalid staging root');
   mkdirSync('.migrations', { recursive: true });
   const dir = mkdtempSync('.migrations/transaction-');
@@ -44,7 +47,13 @@ export function apply(writes, beforeWrite = () => {}) {
         chmodSync(target, mode);
       }
     }
-    render(inventory(stage));
+    const start = performance.now();
+    const model = inventory(stage);
+    render(model);
+    const validator = fileURLToPath(new URL('../skill_links.py', import.meta.url));
+    execFileSync('python3', ['-I', '-B', validator,
+      ...Array.from(model.skills.keys(), name => join(stage, 'skills', name))], { stdio: 'pipe' });
+    validationMs = performance.now() - start;
     for (const [i, { path, data, previous, previousMode }] of writes.entries()) {
       beforeWrite(i);
       const info = checkPath(path);
@@ -79,4 +88,5 @@ export function apply(writes, beforeWrite = () => {}) {
   } finally {
     if (!keep) rmSync(dir, { force: true, recursive: true });
   }
+  return validationMs;
 }
