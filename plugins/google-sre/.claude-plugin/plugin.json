@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/5bedeb98aaf92e7515c3f78d7ed2e8fea31293cc/src/schemas/json/claude-code-plugin-manifest.json",
+  "name": "google-sre",
+  "description": "Site reliability engineering strictly from Google SRE practice: the google-sre agent plus the private wiki-sre wiki and the six sre-* practice skills (incident response, SLOs, toil and load, system design, safe change, team practice) it preloads.",
+  "version": "0.1.0",
+  "author": { "name": "John Buhay" },
+  "keywords": ["sre", "slo", "incident-response"]
+}

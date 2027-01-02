@@ -1,0 +1,5 @@
+# Untested starting point. Google style; the Standard is pinned to the guide's target.
+---
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++20

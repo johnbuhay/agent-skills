@@ -1,0 +1,6 @@
+# Untested. Check names are from LLVM's google and objc clang-tidy modules.
+---
+Checks: >
+  -*,
+  google-objc-*,
+  objc-*

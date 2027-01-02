@@ -21,7 +21,9 @@ const outputDirectory = 'dist';
 const siteDirectory = 'site';
 // SKILL.md links are pinned to the commit being built, so they match the release.
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const rawBaseUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'johnbuhay/agent-skills'}/${commit}/skills`;
+const rawBaseUrl = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'johnbuhay/agent-skills'}/${commit}`;
+// Wikis are private study notes (some restate CC BY-NC-ND sources): never publish.
+const isPrivate = (name) => name.startsWith('wiki-');
 const archiveEnvironment = {
   ...process.env,
   GIT_AUTHOR_DATE: '2000-01-01T00:00:00Z',
@@ -39,7 +41,7 @@ if (!baseUrl) {
 }
 
 const readMetadata = (directory) => {
-  const path = `skills/${directory}/SKILL.md`;
+  const path = `${directory}/SKILL.md`;
   const source = execFileSync('git', ['show', `HEAD:${path}`], {
     encoding: 'utf8',
   });
@@ -86,7 +88,7 @@ const readMetadata = (directory) => {
 const createArchive = (directory) => {
   const tree = execFileSync(
     'git',
-    ['rev-parse', `HEAD:skills/${directory}`],
+    ['rev-parse', `HEAD:${directory}`],
     { encoding: 'utf8' },
   ).trim();
   const commit = execFileSync('git', ['commit-tree', tree], {
@@ -101,13 +103,13 @@ const createArchive = (directory) => {
 const createArtifact = (directory) => {
   const entries = execFileSync(
     'git',
-    ['ls-tree', '-r', `HEAD:skills/${directory}`],
+    ['ls-tree', '-r', `HEAD:${directory}`],
     { encoding: 'utf8' },
   )
     .trim()
     .split('\n');
   if (entries.some((entry) => !/^100(?:644|755) blob /.test(entry))) {
-    throw new Error(`Unsupported archive entry in skills/${directory}`);
+    throw new Error(`Unsupported archive entry in ${directory}`);
   }
 
   const files = entries.map((entry) => entry.slice(entry.indexOf('\t') + 1));
@@ -116,7 +118,7 @@ const createArtifact = (directory) => {
     return {
       content: execFileSync('git', [
         'show',
-        `HEAD:skills/${directory}/SKILL.md`,
+        `HEAD:${directory}/SKILL.md`,
       ]),
       extension: 'md',
       type: 'skill-md',
@@ -139,13 +141,15 @@ const markdownUrls = new Map();
 const shortDescriptions = new Map();
 const categories = new Map();
 
+// Skill directories in skills/ and plugins/*/skills/.
 const directories = execFileSync(
   'git',
-  ['ls-tree', '-d', '--name-only', 'HEAD:skills'],
+  ['ls-tree', '-r', '--name-only', 'HEAD', '--', 'skills', 'plugins'],
   { encoding: 'utf8' },
 )
-  .trim()
-  .split('\n');
+  .split('\n')
+  .map((file) => file.match(/^((?:plugins\/[^/]+\/)?skills\/[^/]+)\/SKILL\.md$/)?.[1])
+  .filter((directory) => directory && !isPrivate(directory.split('/').pop()));
 
 const skills = directories
   .map((directory) => {

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written XML form of library.rnc, for xmllint. Change both together. -->
+<grammar xmlns="http://relaxng.org/ns/structure/1.0"
+    ns="https://example.com/library/2026"
+    datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+  <start>
+    <ref name="library"/>
+  </start>
+  <define name="library">
+    <element name="library">
+      <zeroOrMore><ref name="book"/></zeroOrMore>
+    </element>
+  </define>
+  <define name="book">
+    <element name="book">
+      <attribute name="xml:id"><data type="ID"/></attribute>
+      <attribute name="format">
+        <choice><value>hardback</value><value>paperback</value></choice>
+      </attribute>
+      <ref name="title"/>
+      <ref name="informationUri"/>
+      <ref name="added"/>
+      <optional><ref name="weight"/></optional>
+    </element>
+  </define>
+  <define name="title">
+    <element name="title">
+      <attribute name="xml:lang"><data type="language"/></attribute>
+      <text/>
+    </element>
+  </define>
+  <define name="informationUri">
+    <element name="informationUri">
+      <attribute name="href"><data type="anyURI"/></attribute>
+    </element>
+  </define>
+  <define name="added">
+    <element name="added">
+      <attribute name="value"><data type="dateTime"/></attribute>
+    </element>
+  </define>
+  <define name="weight">
+    <element name="weight">
+      <attribute name="value"><data type="double"/></attribute>
+      <attribute name="unit"><value>kg</value></attribute>
+    </element>
+  </define>
+</grammar>

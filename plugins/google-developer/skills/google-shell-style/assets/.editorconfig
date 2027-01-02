@@ -1,0 +1,9 @@
+# Copy to the repository root. Do not also pass formatting flags to shfmt:
+# they make it ignore this file.
+
+[[shell]]
+indent_style = space
+indent_size = 2
+case_indent = true
+binary_next_line = true
+max_line_length = 80

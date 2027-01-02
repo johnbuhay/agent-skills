@@ -1,0 +1,33 @@
+# UNTESTED. Approximates the Google Python Style Guide with Ruff. Not from Google,
+# and not a substitute for pylint: it cannot check the module-only import rule.
+line-length = 80
+indent-width = 4
+
+[format]
+quote-style = "preserve" # the guide allows either quote, consistently per file
+
+[lint]
+select = [
+  "E", "W", "F", "N", "B", "UP", "PL",
+  "I",      # import order
+  "D",      # docstrings
+  "BLE",    # blind except
+  "G004",   # f-string in logging call
+  "SIM115", # open() without a context manager
+  "TID252", # relative imports
+]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[lint.isort]
+force-single-line = true
+force-sort-within-sections = true
+single-line-exclusions = ["typing", "collections.abc", "typing_extensions"]
+
+[lint.per-file-ignores]
+"*_test.py" = ["D"]
+"test_*.py" = ["D"]

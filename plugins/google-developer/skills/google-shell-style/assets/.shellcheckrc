@@ -1,0 +1,16 @@
+# Copy to the repository root. Optional checks that match Google's shell style.
+external-sources=true
+
+# Prefer [[ … ]], == and -n/-z
+enable=require-double-brackets
+enable=require-double-equals
+enable=avoid-nullary-conditions
+
+# Prefer "${var}"
+enable=require-variable-braces
+
+enable=deprecate-which
+
+# Not enabled: check-set-e-suppressed and check-extra-masked-returns. They
+# report the guide's own idioms, such as `if ! my_func; then`. Turn them on
+# for a one-off audit with: shellcheck -o check-set-e-suppressed

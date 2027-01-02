@@ -30,7 +30,7 @@ See [skills](skills/) for available packages. The standalone Helm skill is
 
 ## Discovery index
 
-A push to `main` that changes `skills/` or `agents/` runs the **Agent Skills
+A push to `main` that changes `skills/`, `agents/` or `plugins/` runs the **Agent Skills
 Discovery** workflow (it can also be run by hand). It publishes an immutable
 GitHub release with an Agent Skills discovery index and one artifact per skill.
 It then deploys `catalog.json` (the same entries plus a `markdownUrl` for each `SKILL.md`, pinned to the release
@@ -39,7 +39,8 @@ optional `metadata.short_description` as `shortDescription` and
 `metadata.category` as `category`) to
 <https://johnbuhay.github.io/agent-skills/catalog.json>, which the
 [skills directory](https://johnbuhay.github.io/skills/) reads, so a release
-needs no rebuild of that site. Agents are not yet part of the index or catalog. Build the same artifacts locally (release files
+needs no rebuild of that site. The index covers skills in `skills/` and `plugins/*/skills/`, except private `wiki-*`
+skills. Agents are not yet part of the index or catalog. Build the same artifacts locally (release files
 in `dist/`, the catalog in `site/`) with:
 
 ```bash

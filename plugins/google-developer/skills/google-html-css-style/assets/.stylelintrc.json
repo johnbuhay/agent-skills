@@ -1,0 +1,11 @@
+{
+  "extends": "stylelint-config-standard",
+  "plugins": ["stylelint-order"],
+  "rules": {
+    "declaration-no-important": true,
+    "function-url-quotes": "never",
+    "order/properties-alphabetical-order": true,
+    "selector-max-id": 0,
+    "selector-no-qualifying-type": [true, { "ignore": ["attribute"] }]
+  }
+}

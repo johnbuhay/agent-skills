@@ -1,0 +1,15 @@
+# UNTESTED. Not from Google. Merge into Cargo.toml (or use [workspace.lints.*]).
+# Library defaults; relax the API lints for application crates.
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "warn"
+
+[lints.clippy]
+# The two glob lints also flag some globs the guide permits (use Enum::*); allow those locally.
+enum_glob_use = "warn"
+wildcard_imports = "warn"
+missing_panics_doc = "warn"
+needless_for_each = "warn"
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+exhaustive_enums = "warn"

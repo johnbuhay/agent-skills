@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/SchemaStore/schemastore/5bedeb98aaf92e7515c3f78d7ed2e8fea31293cc/src/schemas/json/claude-code-plugin-manifest.json",
+  "name": "x-developer",
+  "description": "The x-developer agent plus every skill it preloads: the three house-rule x-*-style skills (Makefile, Terragrunt, YAML, none of which Google publishes a guide for) and wiki-x, the 12-page private wiki they point to for depth. Self-contained: no dependency on google-developer or software-craftsmanship.",
+  "version": "0.1.0",
+  "author": { "name": "John Buhay" },
+  "keywords": ["makefile", "terragrunt", "yaml", "house-rules"]
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run Anthropic's quick_validate.py (from their skill-creator skill) on every
-# skill. Read-only. Downloads the validator at a pinned commit, so what runs
+# skill in skills/ and plugins/*/skills/. Read-only. Downloads the validator at a pinned commit, so what runs
 # changes only when VALIDATOR_REF does.
 #
 # Usage: scripts/quick-validate.sh
@@ -25,8 +25,16 @@ trap 'rm -rf "$work"' EXIT
 curl -fsSL -o "$work/quick_validate.py" "$url"
 
 status=0
-for skill in skills/*/; do
+for skill in skills/*/ plugins/*/skills/*/; do
   printf '%s: ' "$skill"
-  "${python[@]}" "$work/quick_validate.py" "$skill" || status=1
+  target=$skill
+  # The validator rejects argument-hint, a Claude Code field that plugin skills
+  # may set, so check a copy of SKILL.md without it.
+  if [[ $skill == plugins/* ]]; then
+    target=$work/skill/$(basename "$skill")
+    mkdir -p "$target"
+    sed '/^argument-hint:/d' "$skill/SKILL.md" >"$target/SKILL.md"
+  fi
+  "${python[@]}" "$work/quick_validate.py" "$target" || status=1
 done
 exit "$status"
