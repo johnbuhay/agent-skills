@@ -1,6 +1,9 @@
 ---
 name: argo-upgrade-check
 description: Plan or review an upgrade of Argo CD, Workflows, Events, Rollouts or their argo-helm charts. Use when asked to upgrade, bump a chart or image, or assess breaking changes between Argo versions.
+metadata:
+  short_description: Check Argo releases and Helm charts for breaking changes before upgrading.
+  category: Platform
 ---
 
 Upgrade check: $ARGUMENTS

@@ -1,6 +1,9 @@
 ---
 name: argo-rollouts
 description: "Operate, troubleshoot, author, secure, upgrade and develop Argo Rollouts. Covers the Rollout spec, canary and blue-green, Deployment migration with workloadRef, Istio (host and subset level), ALB and plugin traffic routing, header and mirror routes, AnalysisTemplate, AnalysisRun, Experiment and metric providers, abort, promote, retry, undo and rollback windows, HPA, notifications, Argo CD integration, controller metrics, and contributing. Use when a task mentions Argo Rollouts, a Rollout, AnalysisTemplate or AnalysisRun manifest, kubectl argo rollouts, progressive delivery on Kubernetes, a canary or blue-green that is stuck, paused, Degraded or aborted, traffic weights not shifting in a VirtualService or ALB, or migrating a Deployment to a Rollout."
+metadata:
+  short_description: Plan and troubleshoot canary and blue-green deployments on Kubernetes.
+  category: Platform
 ---
 
 # Argo Rollouts

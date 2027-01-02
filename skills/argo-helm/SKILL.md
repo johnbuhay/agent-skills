@@ -1,6 +1,9 @@
 ---
 name: argo-helm
 description: "Community Helm charts from argoproj/argo-helm (argo-cd, argo-rollouts, argo-workflows, argo-events, argocd-apps, argocd-image-updater). Use when installing, upgrading, rendering or diffing these charts, writing values files (HA, CRD handling, ingress and Istio, IRSA, ServiceMonitor), crossing a chart major version, debugging a failed helm upgrade or uninstall of an Argo component, or contributing a chart change (change fragments, helm-docs, chart-testing)."
+metadata:
+  short_description: Install, configure and upgrade Argo components with Helm.
+  category: Platform
 ---
 
 # argo-helm

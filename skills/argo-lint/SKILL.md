@@ -1,6 +1,9 @@
 ---
 name: argo-lint
 description: Check Argo manifests (Application, ApplicationSet, AppProject, Workflow, WorkflowTemplate, CronWorkflow, Rollout, AnalysisTemplate, Sensor, EventSource, EventBus) for risky settings and missed best practices. Use when reviewing or writing Argo YAML.
+metadata:
+  short_description: Review Argo manifests for risky settings and configuration errors.
+  category: Platform
 ---
 
 Standalone installs do not include the Argo confirmation hook.

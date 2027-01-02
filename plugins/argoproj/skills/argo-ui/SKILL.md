@@ -1,6 +1,9 @@
 ---
 name: argo-ui
 description: "Shared React component library argoproj/argo-ui and Argo CD UI extensions. Use when changing argo-ui components or styles, linking a local argo-ui into the argo-cd, argo-rollouts or argo-workflows UI, running Storybook or tests, bumping the argo-ui commit pin in a consumer, or writing, packaging, deploying or debugging an Argo CD UI extension or proxy extension."
+metadata:
+  short_description: Build shared React components and extensions for the Argo CD interface.
+  category: Engineering
 ---
 
 # argo-ui
