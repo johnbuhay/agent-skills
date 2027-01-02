@@ -7,15 +7,17 @@ Project follows the [Vercel Labs / Agent Skills](https://github.com/vercel-labs/
 
 ## Claude Code marketplace
 
-Run these commands in Claude Code to install either or both plugins.
+Run these commands in Claude Code to install the plugins you need.
 
 ```text
 /plugin marketplace add johnbuhay/agent-skills
 /plugin install argoproj@johnbuhay-marketplace
+/plugin install go-development@johnbuhay-marketplace
 /plugin install silent-cartographer@johnbuhay-marketplace
 ```
 
 - [argoproj](plugins/argoproj/README.md) covers Argo development, operations and chart configuration.
+- [go-development](plugins/go-development/README.md) covers Go engineering, testing and profiling.
 - [silent-cartographer](plugins/silent-cartographer/README.md) covers Helm chart design, review and testing.
 
 Run `make check-plugins` locally and see the [behavior scenarios](scripts/plugin-scenarios.md).

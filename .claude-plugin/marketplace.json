@@ -11,6 +11,12 @@
       "description": "Develop and operate the Argo projects: Argo CD, Argo Workflows, Argo Events, Argo Rollouts, argo-helm and argo-ui. Skills, operator and developer agents, read-only triage, manifest lint, and a confirm-before-destroy hook."
     },
     {
+      "name": "go-development",
+      "source": "./plugins/go-development",
+      "category": "development",
+      "description": "Design, build, test, review and profile Go libraries, CLIs, services and Kubernetes controllers."
+    },
+    {
       "name": "silent-cartographer",
       "source": "./plugins/silent-cartographer",
       "category": "kubernetes",
